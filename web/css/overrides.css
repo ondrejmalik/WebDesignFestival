@@ -455,7 +455,23 @@ html[data-design="04-eventbrite"] .eb-header-actions .eb-lang-btn {
 }
 
 html[data-design="04-eventbrite"] .eb-header-actions .fod-theme-btn {
-  min-width: 96px;
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+  gap: 0;
+}
+
+html[data-design="04-eventbrite"] .eb-header-actions .fod-theme-btn .theme-label {
+  display: none;
+}
+
+html[data-design="04-eventbrite"] .eb-header-actions .fod-theme-btn .theme-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  line-height: 1;
 }
 
 html[data-design="04-eventbrite"] .eb-header-actions .eb-lang-btn {
@@ -578,15 +594,6 @@ html[data-design="04-eventbrite"] .eb-container {
     font-size: 14px;
   }
 
-  html[data-design="04-eventbrite"] .eb-header-actions .fod-theme-btn {
-    min-width: 40px;
-    padding: 0 10px;
-  }
-
-  html[data-design="04-eventbrite"] .eb-header-actions .fod-theme-btn .theme-label {
-    display: none;
-  }
-
   html[data-design="04-eventbrite"] .eb-header .eb-nav-link {
     padding: 8px 7px;
     font-size: 13px;
@@ -692,11 +699,11 @@ html[data-design="04-eventbrite"] .fod-time-cell {
   }
 
   html[data-design="04-eventbrite"] .eb-header-actions .fod-theme-btn {
+    width: 44px;
     height: 44px;
+    min-width: 44px;
     min-height: 44px;
-    min-width: 82px;
-    padding: 0 10px;
-    font-size: 12px;
+    padding: 0;
   }
 
   html[data-design="04-eventbrite"] .eb-header-actions .eb-lang-btn {
@@ -825,18 +832,6 @@ html[data-design="04-eventbrite"] .fod-time-cell {
   html[data-design="04-eventbrite"] .bottom-nav-dock a.bottom-dock-tickets .fod-cart-badge.is-hidden,
   html[data-design="04-eventbrite"] .bottom-nav-dock a.bottom-dock-tickets .fod-cart-badge:empty,
   html[data-design="04-eventbrite"] .bottom-nav-dock a.bottom-dock-tickets .fod-cart-badge[data-count="0"] {
-    display: none;
-  }
-}
-
-@media (max-width: 520px) {
-  html[data-design="04-eventbrite"] .eb-header-actions .fod-theme-btn {
-    min-width: 44px;
-    width: 44px;
-    padding: 0;
-  }
-
-  html[data-design="04-eventbrite"] .eb-header-actions .fod-theme-btn .theme-label {
     display: none;
   }
 }
