@@ -33,6 +33,14 @@
       if (match) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+
+    document.querySelectorAll('header a.eb-logo').forEach(function (a) {
+      var match = headerTarget === 'index.html';
+      a.classList.toggle('active', match);
+      a.classList.toggle('is-active', match);
+      if (match) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
   }
 
   function getSearchDict() {

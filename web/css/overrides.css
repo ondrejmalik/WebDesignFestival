@@ -391,13 +391,43 @@ html[data-design="04-eventbrite"] .eb-header a.eb-nav-link.nav-link-tickets[aria
 html[data-design="04-eventbrite"] .eb-header .eb-nav-link,
 html[data-design="04-eventbrite"] .eb-header .eb-nav-link:hover,
 html[data-design="04-eventbrite"] .eb-header .eb-nav-link:focus-visible,
-html[data-design="04-eventbrite"] .eb-header .eb-nav-link.is-active {
+html[data-design="04-eventbrite"] .eb-header .eb-nav-link.is-active,
+html[data-design="04-eventbrite"] .eb-header .eb-logo,
+html[data-design="04-eventbrite"] .eb-header .eb-logo:hover,
+html[data-design="04-eventbrite"] .eb-header .eb-logo:focus-visible,
+html[data-design="04-eventbrite"] .eb-header .eb-logo.is-active,
+html[data-design="04-eventbrite"] .eb-header .eb-logo[aria-current="page"] {
   text-decoration: none;
 }
 
 html[data-design="04-eventbrite"] .eb-header .eb-nav-link:not(.nav-link-tickets):hover,
 html[data-design="04-eventbrite"] .eb-header .eb-nav-link:not(.nav-link-tickets).is-active,
 html[data-design="04-eventbrite"] .eb-header .eb-nav-link:not(.nav-link-tickets)[aria-current="page"] {
+  color: var(--fod-accent-text);
+  border-bottom-color: var(--fod-accent-text);
+}
+
+/* Brand logo acts as the Overview link with matching orange underscore when active */
+html[data-design="04-eventbrite"] .eb-header .eb-logo {
+  border-radius: var(--eb-radius-sm);
+}
+
+html[data-design="04-eventbrite"] .eb-header .eb-logo:focus-visible {
+  outline: 2px solid var(--fod-accent-text);
+  outline-offset: 2px;
+}
+
+html[data-design="04-eventbrite"] .eb-header .eb-logo .eb-logo-text {
+  padding: 6px 0;
+  line-height: 1.2;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+html[data-design="04-eventbrite"] .eb-header .eb-logo:hover .eb-logo-text,
+html[data-design="04-eventbrite"] .eb-header .eb-logo:focus-visible .eb-logo-text,
+html[data-design="04-eventbrite"] .eb-header .eb-logo.is-active .eb-logo-text,
+html[data-design="04-eventbrite"] .eb-header .eb-logo[aria-current="page"] .eb-logo-text {
   color: var(--fod-accent-text);
   border-bottom-color: var(--fod-accent-text);
 }
@@ -545,7 +575,7 @@ html[data-design="04-eventbrite"] .eb-container {
 
 @media (min-width: 961px) and (max-width: 1140px) {
   html[data-design="04-eventbrite"] .eb-logo-text {
-    display: none;
+    font-size: 14px;
   }
 
   html[data-design="04-eventbrite"] .eb-header-actions .fod-theme-btn {
