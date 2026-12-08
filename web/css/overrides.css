@@ -859,6 +859,9 @@ html[data-design="04-eventbrite"] #stage-lunar,
 html[data-design="04-eventbrite"] #stage-solar,
 html[data-design="04-eventbrite"] #fod-stage-context-slot,
 html[data-design="04-eventbrite"] #fod-ticket-cart,
+html[data-design="04-eventbrite"] #pass-3day-full,
+html[data-design="04-eventbrite"] #camp-standard,
+html[data-design="04-eventbrite"] #featured-heading,
 html[data-design="04-eventbrite"] .fod-day-section {
   scroll-margin-top: 88px;
 }
@@ -2978,6 +2981,54 @@ html[data-design="04-eventbrite"] .eb-code-lunar {
   background-color: #60a5fa;
   color: #111827;
   border: 1.5px solid #1d4ed8;
+}
+
+/* Interactive link cards on index.html (Headliners & Ticket Tiers) */
+html[data-design="04-eventbrite"] a.eb-slot-row-link,
+html[data-design="04-eventbrite"] a.eb-tier-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+html[data-design="04-eventbrite"] a.eb-slot-row-link:hover,
+html[data-design="04-eventbrite"] a.eb-slot-row-link:focus-visible,
+html[data-design="04-eventbrite"] a.eb-tier-link:hover,
+html[data-design="04-eventbrite"] a.eb-tier-link:focus-visible {
+  border-color: var(--fod-accent-text);
+  box-shadow: 0 4px 14px rgba(201, 59, 31, 0.14);
+  outline: none;
+}
+
+html[data-design="04-eventbrite"] a.eb-slot-row-link:focus-visible,
+html[data-design="04-eventbrite"] a.eb-tier-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--fod-accent-text), 0 4px 14px rgba(201, 59, 31, 0.16);
+}
+
+html[data-design="04-eventbrite"] a.eb-slot-row-link:hover .eb-slot-artist,
+html[data-design="04-eventbrite"] a.eb-slot-row-link:focus-visible .eb-slot-artist,
+html[data-design="04-eventbrite"] a.eb-tier-link:hover .eb-tier-name,
+html[data-design="04-eventbrite"] a.eb-tier-link:focus-visible .eb-tier-name {
+  color: var(--fod-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html[data-design="04-eventbrite"][data-theme="dark"] a.eb-slot-row-link:hover,
+html[data-design="04-eventbrite"][data-theme="dark"] a.eb-slot-row-link:focus-visible,
+html[data-design="04-eventbrite"][data-theme="dark"] a.eb-tier-link:hover,
+html[data-design="04-eventbrite"][data-theme="dark"] a.eb-tier-link:focus-visible {
+  background-color: #222938;
+  border-color: #fb923c;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+html[data-design="04-eventbrite"][data-theme="dark"] a.eb-slot-row-link:hover .eb-slot-artist,
+html[data-design="04-eventbrite"][data-theme="dark"] a.eb-slot-row-link:focus-visible .eb-slot-artist,
+html[data-design="04-eventbrite"][data-theme="dark"] a.eb-tier-link:hover .eb-tier-name,
+html[data-design="04-eventbrite"][data-theme="dark"] a.eb-tier-link:focus-visible .eb-tier-name {
+  color: #fb923c;
 }
 
 html[data-design="04-eventbrite"] .fod-timetable-card,

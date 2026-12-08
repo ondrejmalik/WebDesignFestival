@@ -1494,19 +1494,22 @@
         backUrl = 'search.html';
         crumbName = isCs ? 'Vyhledávání' : 'Search';
       } else if (from === 'home') {
-        backLabel = isCs ? 'Zpět na Úvod' : 'Back to Overview';
-        backUrl = 'index.html';
-        crumbName = isCs ? 'Úvod' : 'Overview';
+        backLabel = isCs ? 'Zpět na Přehled' : 'Back to Overview';
+        backUrl = 'index.html#featured-heading';
+        crumbName = isCs ? 'Přehled' : 'Overview';
       }
 
       document.title = `${artist.name} - Festival of Darkness 2`;
       const artistMedia = getArtistMedia(artist, isCs);
+      const midCrumbHtml = from === 'home'
+        ? ''
+        : `<span aria-hidden="true">/</span>
+          <a href="${backUrl}">${core.escapeHtml(crumbName)}</a>`;
 
       root.innerHTML = `
         <nav class="fod-breadcrumbs" aria-label="Breadcrumb">
-          <a href="index.html">${isCs ? 'Úvod' : 'Overview'}</a>
-          <span aria-hidden="true">/</span>
-          <a href="${backUrl}">${core.escapeHtml(crumbName)}</a>
+          <a href="index.html">${isCs ? 'Přehled' : 'Overview'}</a>
+          ${midCrumbHtml}
           <span aria-hidden="true">/</span>
           <span>${core.escapeHtml(artist.name)}</span>
         </nav>
@@ -3389,6 +3392,16 @@
     window.addEventListener('languageChanged', renderAll);
     window.addEventListener('festivalCartChanged', renderAll);
     renderAll();
+
+    const targetTicketHash = (window.location.hash || '').replace('#', '');
+    if (targetTicketHash && targetTicketHash !== 'fod-ticket-cart') {
+      const targetCard = document.getElementById(targetTicketHash);
+      if (targetCard && targetCard.hasAttribute('data-ticket-id')) {
+        targetCard.classList.add('spot-highlight');
+        setTimeout(() => targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+        setTimeout(() => targetCard.classList.remove('spot-highlight'), 2000);
+      }
+    }
   }
 
   // =========================================================================
