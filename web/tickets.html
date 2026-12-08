@@ -76,6 +76,18 @@
         <a href="tickets.html" class="eb-nav-link nav-link-tickets">Tickets</a>
       </nav>
       <div class="eb-header-actions">
+        <div class="eb-nav-search" data-nav-search>
+          <form class="eb-nav-search-form" id="eb-nav-search-form" role="search" action="search.html" method="get" aria-hidden="true">
+            <label class="fod-sr-only" for="eb-nav-search-input" data-i18n="nav.search_label">Search festival</label>
+            <input type="search" id="eb-nav-search-input" name="q" class="eb-nav-search-input" autocomplete="off" tabindex="-1" data-i18n-placeholder="nav.search_placeholder" placeholder="Search artists, stages, info...">
+            <button type="submit" class="eb-nav-search-submit" tabindex="-1" data-i18n-aria-label="nav.search_submit" aria-label="Submit search">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 18 6-6"/><path d="m13 6 6 6"/></svg>
+            </button>
+          </form>
+          <button type="button" class="eb-nav-search-toggle" aria-expanded="false" aria-controls="eb-nav-search-form" data-i18n-aria-label="nav.search_toggle" aria-label="Open search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+        </div>
         <button type="button" id="lang-toggle" class="eb-lang-btn" onclick="toggleFestivalLang()" aria-label="Switch language">
           CZ / EN
         </button>

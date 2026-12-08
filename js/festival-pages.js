@@ -5,6 +5,93 @@
   function C() { return window.FESTIVAL_CORE; }
   function D() { return window.FESTIVAL_DATA; }
 
+  function getArtistMedia(artist, isCs) {
+    const idNum = parseInt(String((artist && artist.id) || '').replace(/\D+/g, ''), 10) || 1;
+    const genreLower = String((artist && artist.genre) || '').toLowerCase();
+    const isLunar = artist && artist.stageKey === 'lunar';
+    const name = (artist && artist.name) || 'Festival Artist';
+
+    const solarPool = [
+      {
+        src: 'shared/img/artist-solar-live.jpg',
+        altEn: `${name} performing live under golden stage spotlights at Solar Horizon Stage`,
+        altCs: `${name} na živém vystoupení pod zlatými reflektory Solar Horizon Stage`,
+        capEn: `Live band atmosphere at Solar Horizon Stage`,
+        capCs: `Atmosféra živého vystoupení na Solar Horizon Stage`
+      },
+      {
+        src: 'shared/img/artist-solar-courtyard.jpg',
+        altEn: `${name} evening concert set with Kutná Hora historic spires in the background`,
+        altCs: `Večerní koncert ${name} na pozadí historických věží Kutné Hory`,
+        capEn: `Evening live session in Kutná Hora`,
+        capCs: `Večerní živý set v Kutné Hoře`
+      },
+      {
+        src: 'shared/img/artist-solar-amphitheater.jpg',
+        altEn: `Open-air night concert crowd beneath St. Barbara Cathedral for ${name}`,
+        altCs: `Noční venkovní koncert pod chrámem sv. Barbory pro vystoupení ${name}`,
+        capEn: `Night amphitheater lighting over Sedlec grounds`,
+        capCs: `Noční světla amfiteátru v areálu Sedlec`
+      },
+      {
+        src: 'shared/img/stage-solar.jpg',
+        altEn: `Solar Horizon Stage open-air amphitheater prepared for ${name}`,
+        altCs: `Venkovní amfiteátr Solar Horizon Stage připravený pro ${name}`,
+        capEn: `Solar Horizon Stage (open-air amphitheater, 4,500 cap)`,
+        capCs: `Solar Horizon Stage (venkovní amfiteátr, kapacita 4 500)`
+      }
+    ];
+
+    const lunarPool = [
+      {
+        src: 'shared/img/artist-lunar-laser.jpg',
+        altEn: `Volumetric laser beams and geodesic dome during ${name} set at Lunar Forest Dome`,
+        altCs: `Prostorové laserové paprsky a geodetická kupole během setu ${name} v Lunar Forest Dome`,
+        capEn: `Night laser show at Lunar Forest Dome`,
+        capCs: `Noční laserová projekce v Lunar Forest Dome`
+      },
+      {
+        src: 'shared/img/artist-lunar-dome.jpg',
+        altEn: `Atmospheric geodesic Lunar Forest Dome illuminated in indigo fog for ${name}`,
+        altCs: `Geodetická kupole Lunar Forest Dome v temně modré mlze pro set ${name}`,
+        capEn: `Lunar Forest Dome architecture and mist lighting`,
+        capCs: `Architektura kupole Lunar Forest Dome a noční mlha`
+      },
+      {
+        src: 'shared/img/stage-lunar.jpg',
+        altEn: `Covered 360-degree projection interior of Lunar Forest Dome for ${name}`,
+        altCs: `Krytý interiér kupole Lunar Forest Dome s 360stupňovou projekcí pro ${name}`,
+        capEn: `Lunar Forest Dome (covered all-weather shelter, 1,800 cap)`,
+        capCs: `Lunar Forest Dome (krytá kupole za každého počasí, kapacita 1 800)`
+      }
+    ];
+
+    let ordered;
+    if (isLunar) {
+      let startIdx = idNum % 3;
+      if (/ambient|experimental|drone|minimal/.test(genreLower)) startIdx = 1;
+      else if (/techno|industrial|acid|rave|club|ebm/.test(genreLower)) startIdx = 0;
+      ordered = [lunarPool[startIdx], lunarPool[(startIdx + 1) % 3], lunarPool[(startIdx + 2) % 3]];
+    } else {
+      let startIdx = idNum % 3;
+      if (/indie|folk|dream|shoegaze|post-rock|chamber/.test(genreLower)) startIdx = 1;
+      else if (/synth|disco|electro|pop|funk/.test(genreLower)) startIdx = 0;
+      else if (/psych|alt|rock/.test(genreLower)) startIdx = 2;
+      ordered = [solarPool[startIdx], solarPool[(startIdx + 1) % 3], solarPool[3]];
+    }
+
+    const toItem = (item) => ({
+      src: item.src,
+      alt: isCs ? item.altCs : item.altEn,
+      caption: isCs ? item.capCs : item.capEn
+    });
+
+    return {
+      hero: toItem(ordered[0]),
+      gallery: ordered.map(toItem)
+    };
+  }
+
   const CZ_GENRE_TAGS = {
     electronic: "elektronika elektronicka",
     dance: "tanecni",
@@ -1165,14 +1252,12 @@
         const bio = isCs ? p.bioCs : p.bioEn;
         const dayShort = isCs ? p.dayShortCs : p.dayShortEn;
         const hlCls = state.hashId === p.id ? 'spot-highlight' : '';
-        const initials = getArtistInitials(p.name);
-        const thumbAlt = isCs ? `${p.name} ilustrační vizuál interpreta` : `${p.name} artist visual`;
+        const media = getArtistMedia(p, isCs);
 
         return `
           <article class="fod-artist-card ${isFav ? 'is-saved' : ''} ${hlCls}" id="${p.id}" data-id="${p.id}">
             <figure class="fod-artist-thumb is-${p.stageKey}">
-              <img src="shared/img/artist-placeholder-${p.stageKey}.svg" alt="${core.escapeHtml(thumbAlt)}" width="400" height="225">
-              <span class="fod-artist-monogram" aria-hidden="true">${core.escapeHtml(initials)}</span>
+              <img src="${media.hero.src}" alt="${core.escapeHtml(media.hero.alt)}" width="1200" height="675" decoding="async">
             </figure>
             <div class="fod-card-top">
               <span class="fod-stage-pill ${stageCls}">${core.escapeHtml(p.stage)}</span>
@@ -1389,6 +1474,7 @@
       }
 
       document.title = `${artist.name} - Festival of Darkness 2`;
+      const artistMedia = getArtistMedia(artist, isCs);
 
       root.innerHTML = `
         <nav class="fod-breadcrumbs" aria-label="Breadcrumb">
@@ -1400,18 +1486,28 @@
         </nav>
 
         <div class="fod-detail-hero">
-          <div class="fod-detail-badges">
-            <span class="fod-stage-pill ${artist.stageKey === 'lunar' ? 'is-lunar' : 'is-solar'}">${core.escapeHtml(artist.stage)}</span>
-            <span class="fod-origin-pill">${core.escapeHtml(country)}</span>
-            <span class="fod-badge">${core.escapeHtml(artist.id.toUpperCase())}</span>
-          </div>
-          <h1 class="fod-detail-title">${core.escapeHtml(artist.name)}</h1>
-          <p class="fod-detail-sub">${core.escapeHtml(artist.genre)} · ${core.escapeHtml(dayLabel)} · ${renderTimeRangeHtml(artist.dayKey, artist.time, core)}</p>
-          <div class="fod-detail-cta-row">
-            <button type="button" id="profile-star-btn" class="fod-btn ${isFav ? 'fod-btn-primary is-saved' : 'fod-btn-primary'}" aria-pressed="${isFav}">
-              ${isFav ? (isCs ? '✓ Uloženo v Mém plánu' : '✓ Saved in My Schedule') : (isCs ? '★ Přidat do Mého plánu' : '★ Add to My Schedule')}
-            </button>
-            <a href="${backUrl}" id="detail-back-btn" class="fod-btn fod-btn-secondary">← ${core.escapeHtml(backLabel)}</a>
+          <div class="fod-detail-hero-grid">
+            <div class="fod-detail-hero-copy">
+              <div class="fod-detail-badges">
+                <span class="fod-stage-pill ${artist.stageKey === 'lunar' ? 'is-lunar' : 'is-solar'}">${core.escapeHtml(artist.stage)}</span>
+                <span class="fod-origin-pill">${core.escapeHtml(country)}</span>
+                <span class="fod-badge">${core.escapeHtml(artist.id.toUpperCase())}</span>
+              </div>
+              <h1 class="fod-detail-title">${core.escapeHtml(artist.name)}</h1>
+              <p class="fod-detail-sub">${core.escapeHtml(artist.genre)} · ${core.escapeHtml(dayLabel)} · ${renderTimeRangeHtml(artist.dayKey, artist.time, core)}</p>
+              <div class="fod-detail-cta-row">
+                <button type="button" id="profile-star-btn" class="fod-btn ${isFav ? 'fod-btn-primary is-saved' : 'fod-btn-primary'}" aria-pressed="${isFav}">
+                  ${isFav ? (isCs ? '✓ Uloženo v Mém plánu' : '✓ Saved in My Schedule') : (isCs ? '★ Přidat do Mého plánu' : '★ Add to My Schedule')}
+                </button>
+                <a href="${backUrl}" id="detail-back-btn" class="fod-btn fod-btn-secondary">← ${core.escapeHtml(backLabel)}</a>
+              </div>
+            </div>
+            <figure class="fod-detail-hero-media">
+              <div class="fod-detail-hero-frame">
+                <img src="${artistMedia.hero.src}" alt="${core.escapeHtml(artistMedia.hero.alt)}" width="1200" height="675" loading="eager" decoding="async">
+              </div>
+              <figcaption class="fod-detail-media-caption">${core.escapeHtml(artistMedia.hero.caption)}</figcaption>
+            </figure>
           </div>
         </div>
 
@@ -1467,6 +1563,33 @@
           </aside>
         </div>
 
+        <section class="fod-panel fod-detail-gallery" aria-labelledby="fod-gallery-heading">
+          <div class="fod-detail-gallery-head">
+            <h2 id="fod-gallery-heading">${isCs ? 'Fotogalerie vystoupení a scény' : 'Stage & Live Visual Gallery'}</h2>
+            <span class="fod-card-meta">${isCs ? 'Kliknutím na snímek jej zvětšíte' : 'Select any photo to inspect full size'}</span>
+          </div>
+          <div class="fod-detail-gallery-grid">
+            ${artistMedia.gallery.map((photo, idx) => `
+              <figure class="fod-gallery-card">
+                <button type="button" class="fod-gallery-trigger" data-gallery-idx="${idx}" aria-label="${core.escapeHtml(isCs ? `Zvětšit fotografii: ${photo.caption}` : `Enlarge photo: ${photo.caption}`)}">
+                  <img src="${photo.src}" alt="${core.escapeHtml(photo.alt)}" width="1200" height="675">
+                </button>
+                <figcaption class="fod-detail-media-caption">${core.escapeHtml(photo.caption)}</figcaption>
+              </figure>
+            `).join('')}
+          </div>
+        </section>
+
+        <dialog id="fod-photo-lightbox" class="fod-lightbox-dialog" aria-labelledby="fod-lightbox-caption">
+          <div class="fod-lightbox-inner">
+            <div class="fod-lightbox-bar">
+              <p id="fod-lightbox-caption" class="fod-lightbox-caption"></p>
+              <button type="button" id="fod-lightbox-close" class="fod-btn fod-btn-secondary fod-btn-sm">${isCs ? 'Zavřít' : 'Close'}</button>
+            </div>
+            <img id="fod-lightbox-img" class="fod-lightbox-img" src="${artistMedia.hero.src}" alt="${core.escapeHtml(artistMedia.hero.alt)}" width="1200" height="675">
+          </div>
+        </dialog>
+
         <section class="fod-panel fod-quick-select-panel">
           <label for="artist-quick-select"><strong>${isCs ? 'Přejít na jiného ze 60 interpretů:' : 'Jump to another of the 60 performers:'}</strong></label>
           <select id="artist-quick-select" class="fod-select">
@@ -1478,6 +1601,36 @@
           </select>
         </section>
       `;
+
+      const lightbox = document.getElementById('fod-photo-lightbox');
+      const lightboxImg = document.getElementById('fod-lightbox-img');
+      const lightboxCap = document.getElementById('fod-lightbox-caption');
+      const lightboxClose = document.getElementById('fod-lightbox-close');
+      if (lightbox && lightboxImg && lightboxCap) {
+        root.querySelectorAll('.fod-gallery-trigger[data-gallery-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-gallery-idx'), 10);
+            const item = artistMedia.gallery[idx];
+            if (!item) return;
+            lightboxImg.src = item.src;
+            lightboxImg.alt = item.alt;
+            lightboxCap.textContent = `${artist.name}: ${item.caption}`;
+            if (typeof lightbox.showModal === 'function') {
+              lightbox.showModal();
+            } else {
+              lightbox.setAttribute('open', 'open');
+            }
+          });
+        });
+        const closeLightbox = () => {
+          if (typeof lightbox.close === 'function' && lightbox.open) lightbox.close();
+          else lightbox.removeAttribute('open');
+        };
+        if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', e => {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
 
       const starBtn = document.getElementById('profile-star-btn');
       if (starBtn) {
@@ -2183,7 +2336,9 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      core.showToast(isCs ? 'Kalendář .ics byl stažen!' : 'Exported .ics calendar file!');
+      core.showToast(isCs
+        ? 'Soubor .ics byl stažen. Otevřete jej pro přidání vystoupení do kalendáře.'
+        : 'Calendar file (.ics) downloaded. Open it to add your sets to your calendar.');
     }
 
     function shareSchedule() {
@@ -2247,9 +2402,18 @@
           <div class="fod-plan-summary-actions">
             <a href="program.html" class="fod-btn fod-btn-primary">${isCs ? '+ Přidat z Programu' : '+ Add from Program'}</a>
             <button type="button" id="share-schedule-btn" class="fod-btn fod-btn-secondary">${isCs ? 'Sdílet plán' : 'Share My Plan'}</button>
-            <button type="button" id="export-schedule-btn" class="fod-btn fod-btn-secondary">${isCs ? 'Export .ics' : 'Export .ics'}</button>
+            <button type="button" id="export-schedule-btn" class="fod-btn fod-btn-secondary fod-btn-with-icon" aria-describedby="export-schedule-hint">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M12 14v4"/><path d="m9.5 16.5 2.5 2.5 2.5-2.5"/></svg>
+              <span>${isCs ? 'Stáhnout do kalendáře (.ics)' : 'Download Calendar (.ics)'}</span>
+            </button>
             <button type="button" id="clear-favorites-btn" class="fod-btn fod-btn-ghost">${isCs ? 'Vymazat vše' : 'Clear All'}</button>
           </div>
+          <p id="export-schedule-hint" class="fod-export-hint">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span>${isCs
+              ? 'Stáhnout vlastní harmonogram jako soubor .ics do mobilního či počítačového kalendáře (Apple Kalendář, Google Kalendář, Outlook).'
+              : 'Downloads your personal timetable as an .ics file ready to import into your phone or desktop calendar (Apple Calendar, Google Calendar, Outlook).'}</span>
+          </p>
         </div>
 
         <div id="my-schedule-container"></div>
@@ -2756,11 +2920,70 @@
     function formatItemsCount(count, isCs) {
       if (!isCs) return count === 1 ? '1 item' : `${count} items`;
       if (typeof window.formatCzPlural === 'function') {
-        return `${count} ${window.formatCzPlural(count, 'položka', 'položky', 'položek')}`;
+        return window.formatCzPlural(count, 'položka', 'položky', 'položek');
       }
       if (count === 1) return '1 položka';
       if (count >= 2 && count <= 4) return `${count} položky`;
       return `${count} položek`;
+    }
+
+    function openClearCartDialog(totalCount, isCs, onConfirm) {
+      let dialog = document.getElementById('fod-clear-cart-dialog');
+      if (!dialog) {
+        dialog = document.createElement('dialog');
+        dialog.id = 'fod-clear-cart-dialog';
+        dialog.className = 'fod-confirm-dialog';
+        dialog.setAttribute('aria-labelledby', 'fod-clear-cart-title');
+        dialog.setAttribute('aria-describedby', 'fod-clear-cart-desc');
+        document.body.appendChild(dialog);
+      }
+
+      const itemsText = formatItemsCount(totalCount, isCs);
+      dialog.innerHTML = `
+        <div class="fod-confirm-body">
+          <h3 id="fod-clear-cart-title" class="fod-confirm-title">
+            ${isCs ? 'Vyprázdnit košík?' : 'Empty ticket cart?'}
+          </h3>
+          <p id="fod-clear-cart-desc" class="fod-confirm-message">
+            ${isCs
+              ? `Opravdu chcete vyprázdnit košík? Odeberete tím celý výběr vstupenek (${escapeText(itemsText)}).`
+              : `Are you sure you want to empty your ticket cart? This removes your entire selection (${escapeText(itemsText)}).`}
+          </p>
+          <div class="fod-confirm-actions">
+            <button type="button" class="fod-btn fod-btn-secondary" data-confirm-cancel>
+              ${isCs ? 'Zrušit' : 'Cancel'}
+            </button>
+            <button type="button" class="fod-btn fod-btn-primary" data-confirm-ok>
+              ${isCs ? 'Vyprázdnit košík' : 'Empty Cart'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const closeDialog = () => {
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        else dialog.removeAttribute('open');
+      };
+
+      const cancelBtn = dialog.querySelector('[data-confirm-cancel]');
+      const okBtn = dialog.querySelector('[data-confirm-ok]');
+      if (cancelBtn) cancelBtn.addEventListener('click', closeDialog, { once: true });
+      if (okBtn) {
+        okBtn.addEventListener('click', () => {
+          closeDialog();
+          if (typeof onConfirm === 'function') onConfirm();
+        }, { once: true });
+      }
+      dialog.onclick = (evt) => {
+        if (evt.target === dialog) closeDialog();
+      };
+
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute('open', 'open');
+      }
+      if (cancelBtn) cancelBtn.focus();
     }
 
     function readCart() {
@@ -2907,7 +3130,7 @@
           actionsBox.innerHTML = `
             <div class="fod-qty-stepper" role="group" aria-label="${escapeText(title)}">
               <button type="button" data-ticket-action="dec" data-ticket-id="${escapeText(id)}" aria-label="${isCs ? 'Snížit počet' : 'Decrease quantity'}">-</button>
-              <span class="fod-qty-value" aria-live="polite">${qty}</span>
+              <input type="number" class="fod-qty-input" min="0" max="99" step="1" inputmode="numeric" value="${qty}" data-ticket-qty-input="${escapeText(id)}" aria-label="${escapeText(isCs ? `Počet kusů: ${title}` : `Quantity for ${title}`)}">
               <button type="button" data-ticket-action="inc" data-ticket-id="${escapeText(id)}" aria-label="${isCs ? 'Zvýšit počet' : 'Increase quantity'}">+</button>
             </div>
           `;
@@ -2972,7 +3195,7 @@
               <div class="fod-cart-line-controls">
                 <div class="fod-qty-stepper">
                   <button type="button" data-ticket-action="dec" data-ticket-id="${escapeText(item.id)}" aria-label="${isCs ? 'Snížit počet' : 'Decrease quantity'}">-</button>
-                  <span class="fod-qty-value">${item.qty}</span>
+                  <input type="number" class="fod-qty-input" min="0" max="99" step="1" inputmode="numeric" value="${item.qty}" data-ticket-qty-input="${escapeText(item.id)}" aria-label="${escapeText(isCs ? `Počet kusů v košíku: ${item.title}` : `Cart quantity for ${item.title}`)}">
                   <button type="button" data-ticket-action="inc" data-ticket-id="${escapeText(item.id)}" aria-label="${isCs ? 'Zvýšit počet' : 'Increase quantity'}">+</button>
                 </div>
                 <strong class="fod-cart-line-total">${item.lineTotal.toLocaleString()} CZK</strong>
@@ -3068,13 +3291,71 @@
       } else if (action === 'remove' && ticketId) {
         setTicketQty(ticketId, 0, true);
       } else if (action === 'clear') {
-        state.reviewOpen = false;
-        writeCart([]);
-        renderAll();
+        const currentCart = readCart();
+        const totalCount = currentCart.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 0), 0);
+        if (totalCount <= 0) return;
+        const isCs = getLang() === 'cs';
+        openClearCartDialog(totalCount, isCs, () => {
+          state.reviewOpen = false;
+          writeCart([]);
+          renderAll();
+          if (core && typeof core.showToast === 'function') {
+            core.showToast(isCs ? 'Košík byl vyprázdněn.' : 'Ticket cart cleared.');
+          }
+        });
       } else if (action === 'toggle-review') {
         state.reviewOpen = !state.reviewOpen;
         renderCartPanel();
       }
+    });
+
+    function commitQtyInput(inputEl) {
+      if (!inputEl) return;
+      const ticketId = inputEl.getAttribute('data-ticket-qty-input');
+      if (!ticketId) return;
+      const raw = String(inputEl.value || '').trim();
+      const cart = readCart();
+      const existing = cart.find(item => item.id === ticketId);
+      const currentQty = existing ? (parseInt(existing.qty, 10) || 0) : 0;
+      if (raw === '') {
+        inputEl.value = String(currentQty);
+        return;
+      }
+      const parsed = parseInt(raw, 10);
+      if (isNaN(parsed)) {
+        inputEl.value = String(currentQty);
+        return;
+      }
+      const clamped = Math.max(0, Math.min(99, parsed));
+      if (clamped === currentQty) {
+        inputEl.value = String(clamped);
+        return;
+      }
+      setTicketQty(ticketId, clamped, true);
+    }
+
+    document.addEventListener('focusin', e => {
+      const inputEl = e.target && e.target.closest && e.target.closest('.fod-qty-input[data-ticket-qty-input]');
+      if (inputEl && typeof inputEl.select === 'function') {
+        inputEl.select();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      const inputEl = e.target && e.target.closest && e.target.closest('.fod-qty-input[data-ticket-qty-input]');
+      if (!inputEl) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitQtyInput(inputEl);
+        inputEl.blur();
+      } else if (['e', 'E', '+', '-', '.', ','].includes(e.key)) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener('change', e => {
+      const inputEl = e.target && e.target.closest && e.target.closest('.fod-qty-input[data-ticket-qty-input]');
+      if (inputEl) commitQtyInput(inputEl);
     });
 
     window.addEventListener('languageChanged', renderAll);

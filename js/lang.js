@@ -138,7 +138,12 @@ const FESTIVAL_I18N = {
     "fod_footer_stats": "3 days, 60 acts, 2 stages",
     "fod_footer_addr_full": "Sedlec Festival Grounds, 284 03 Kutná Hora",
     "fod_footer_col_stages_tickets": "Stages & Tickets",
-    "fod_footer_info_guide": "Visitor Guide"
+    "fod_footer_info_guide": "Visitor Guide",
+    "nav.search_toggle": "Open search",
+    "nav.search_close": "Close search",
+    "nav.search_label": "Search festival",
+    "nav.search_placeholder": "Search artists, stages, info...",
+    "nav.search_submit": "Submit search"
   },
   cs: {
     "brand.short": "Festival Temnoty 2",
@@ -278,7 +283,12 @@ const FESTIVAL_I18N = {
     "fod_footer_stats": "3 dny, 60 interpretů, 2 scény",
     "fod_footer_addr_full": "Areál Sedlec, 284 03 Kutná Hora",
     "fod_footer_col_stages_tickets": "Scény a vstupenky",
-    "fod_footer_info_guide": "Průvodce areálem"
+    "fod_footer_info_guide": "Průvodce areálem",
+    "nav.search_toggle": "Otevřít vyhledávání",
+    "nav.search_close": "Zavřít vyhledávání",
+    "nav.search_label": "Vyhledat na festivalu",
+    "nav.search_placeholder": "Hledat interprety, pódia, info...",
+    "nav.search_submit": "Vyhledat"
   }
 };
 
@@ -316,6 +326,20 @@ function applyFestivalTranslations(lang) {
     }
     if (Object.prototype.hasOwnProperty.call(dict, key)) {
       el.textContent = dict[key];
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+      el.setAttribute("placeholder", dict[key]);
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-aria-label");
+    if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+      el.setAttribute("aria-label", dict[key]);
     }
   });
 

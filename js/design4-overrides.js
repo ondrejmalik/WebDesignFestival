@@ -35,8 +35,114 @@
     });
   }
 
+  function getSearchDict() {
+    var lang = typeof window.getFestivalLang === 'function' ? window.getFestivalLang() : 'en';
+    var i18n = window.FESTIVAL_I18N || {};
+    var dict = i18n[lang] || i18n.en || {};
+    var isCs = lang === 'cs';
+    return {
+      openLabel: dict['nav.search_toggle'] || (isCs ? 'Otevřít vyhledávání' : 'Open search'),
+      closeLabel: dict['nav.search_close'] || (isCs ? 'Zavřít vyhledávání' : 'Close search'),
+      placeholder: dict['nav.search_placeholder'] || (isCs ? 'Hledat interprety, pódia, info...' : 'Search artists, stages, info...'),
+      submitLabel: dict['nav.search_submit'] || (isCs ? 'Vyhledat' : 'Submit search')
+    };
+  }
+
+  function initExpandableNavSearch() {
+    var root = document.querySelector('[data-nav-search]');
+    if (!root || root.dataset.navSearchBound === '1') return;
+    root.dataset.navSearchBound = '1';
+
+    var toggleBtn = root.querySelector('.eb-nav-search-toggle');
+    var form = root.querySelector('.eb-nav-search-form');
+    var input = root.querySelector('.eb-nav-search-input');
+    var submitBtn = root.querySelector('.eb-nav-search-submit');
+    if (!toggleBtn || !form || !input) return;
+
+    function syncLabels() {
+      var isOpen = root.classList.contains('is-open');
+      var copy = getSearchDict();
+      toggleBtn.setAttribute('aria-label', isOpen ? copy.closeLabel : copy.openLabel);
+      toggleBtn.setAttribute('title', isOpen ? copy.closeLabel : copy.openLabel);
+      input.setAttribute('placeholder', copy.placeholder);
+      if (submitBtn) submitBtn.setAttribute('aria-label', copy.submitLabel);
+    }
+
+    function setOpen(nextOpen, opts) {
+      var options = opts || {};
+      root.classList.toggle('is-open', nextOpen);
+      toggleBtn.setAttribute('aria-expanded', String(nextOpen));
+      form.setAttribute('aria-hidden', String(!nextOpen));
+      if (nextOpen) {
+        input.removeAttribute('tabindex');
+        if (submitBtn) submitBtn.removeAttribute('tabindex');
+        if (options.focusInput !== false) {
+          input.focus();
+          setTimeout(function () { if (root.classList.contains('is-open')) input.focus(); }, 30);
+        }
+      } else {
+        input.setAttribute('tabindex', '-1');
+        if (submitBtn) submitBtn.setAttribute('tabindex', '-1');
+        if (options.returnFocus) {
+          toggleBtn.focus();
+        }
+      }
+      syncLabels();
+    }
+
+    // Initialize collapsed state cleanly
+    setOpen(false, { focusInput: false });
+
+    toggleBtn.addEventListener('click', function () {
+      var isOpen = root.classList.contains('is-open');
+      setOpen(!isOpen, { focusInput: !isOpen, returnFocus: false });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = (input.value || '').trim();
+      if (!q) {
+        window.location.href = 'search.html';
+        return;
+      }
+      window.location.href = 'search.html?q=' + encodeURIComponent(q);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!root.classList.contains('is-open')) return;
+      if (e.target && !root.contains(e.target)) {
+        setOpen(false, { returnFocus: false });
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root.classList.contains('is-open')) {
+        e.preventDefault();
+        setOpen(false, { returnFocus: true });
+        return;
+      }
+      var tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
+        return;
+      }
+      if ((e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        var pageSearch = document.getElementById('global-search-input') || document.getElementById('artist-search-input');
+        if (!pageSearch) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          setOpen(true, { focusInput: true });
+        }
+      }
+    }, true);
+
+    window.addEventListener('languageChanged', function () {
+      setTimeout(syncLabels, 0);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     setTimeout(syncDockActiveState, 0);
+    initExpandableNavSearch();
   });
   window.addEventListener('languageChanged', function () {
     setTimeout(syncDockActiveState, 0);
