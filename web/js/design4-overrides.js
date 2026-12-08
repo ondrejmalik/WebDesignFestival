@@ -140,9 +140,59 @@
     });
   }
 
+  function initFloatingBackToTop() {
+    if (document.getElementById('eb-floating-top-btn')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'eb-floating-top-btn';
+    btn.className = 'eb-floating-top-btn';
+    btn.setAttribute('data-footer-top', 'true');
+    btn.setAttribute('aria-hidden', 'true');
+    btn.setAttribute('tabindex', '-1');
+    btn.innerHTML = '<span aria-hidden="true">↑</span><span class="eb-floating-top-label"></span>';
+    document.body.appendChild(btn);
+
+    var labelEl = btn.querySelector('.eb-floating-top-label');
+
+    function syncLabel() {
+      var lang = typeof window.getFestivalLang === 'function' ? window.getFestivalLang() : 'en';
+      var i18n = window.FESTIVAL_I18N || {};
+      var dict = i18n[lang] || i18n.en || {};
+      var isCs = lang === 'cs';
+      var shortText = dict['fod_footer_top_short'] || (isCs ? 'Nahoru' : 'Top');
+      if (labelEl) labelEl.textContent = shortText;
+      btn.setAttribute('aria-label', isCs ? 'Zpět nahoru na začátek stránky' : 'Back to top of page');
+    }
+
+    var ticking = false;
+    function updateVisibility() {
+      ticking = false;
+      var show = (window.scrollY || document.documentElement.scrollTop || 0) > 360;
+      btn.classList.toggle('is-visible', show);
+      btn.setAttribute('aria-hidden', String(!show));
+      if (show) btn.removeAttribute('tabindex');
+      else btn.setAttribute('tabindex', '-1');
+    }
+
+    syncLabel();
+    updateVisibility();
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateVisibility);
+      }
+    }, { passive: true });
+
+    window.addEventListener('languageChanged', function () {
+      setTimeout(syncLabel, 0);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     setTimeout(syncDockActiveState, 0);
     initExpandableNavSearch();
+    initFloatingBackToTop();
   });
   window.addEventListener('languageChanged', function () {
     setTimeout(syncDockActiveState, 0);
