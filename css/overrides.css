@@ -858,8 +858,9 @@ html[data-design="04-eventbrite"] #parametry,
 html[data-design="04-eventbrite"] #stage-lunar,
 html[data-design="04-eventbrite"] #stage-solar,
 html[data-design="04-eventbrite"] #fod-stage-context-slot,
+html[data-design="04-eventbrite"] #fod-ticket-cart,
 html[data-design="04-eventbrite"] .fod-day-section {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 88px;
 }
 
 html[data-design="04-eventbrite"] .eb-meta-action,
@@ -2593,11 +2594,15 @@ html[data-design="04-eventbrite"] .eb-nav-search-form:focus-within {
 }
 
 /* 3. Direct numeric ticket quantity input inside stepper */
+html[data-design="04-eventbrite"] .fod-cart-line-controls {
+  flex-wrap: wrap;
+}
+
 html[data-design="04-eventbrite"] .fod-qty-stepper .fod-qty-input {
-  width: 46px;
-  min-width: 46px;
+  width: 58px;
+  min-width: 54px;
   min-height: 36px;
-  padding: 0 4px;
+  padding: 0 6px;
   border: 0;
   border-left: 1px solid var(--fod-border);
   border-right: 1px solid var(--fod-border);
@@ -2955,6 +2960,14 @@ html[data-design="04-eventbrite"] .eb-stage-code {
   user-select: none;
 }
 
+html[data-design="04-eventbrite"] .eb-stage-code.eb-stage-code-sm {
+  width: 24px;
+  height: 20px;
+  border-radius: 5px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
 html[data-design="04-eventbrite"] .eb-code-solar {
   background-color: #fb923c;
   color: #111827;
@@ -3038,7 +3051,7 @@ html[data-design="04-eventbrite"] .eb-floating-top-btn:focus-visible {
   }
 
   html[data-design="04-eventbrite"] body:has(.fod-mobile-cart-bar:not([hidden]):not(.is-empty)) .eb-floating-top-btn {
-    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(164px + env(safe-area-inset-bottom, 0px));
   }
 }
 

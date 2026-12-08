@@ -2925,7 +2925,6 @@
 
     const core = C();
     const CART_STORAGE_KEY = 'festival_cart';
-    const MAX_TICKET_QTY = 99;
     const state = {
       filter: 'all',
       reviewOpen: false
@@ -3033,7 +3032,7 @@
         ? nextCart
             .map(item => ({
               id: String(item.id || ''),
-              qty: Math.max(0, Math.min(MAX_TICKET_QTY, parseInt(item.qty, 10) || 0)),
+              qty: Math.max(0, parseInt(item.qty, 10) || 0),
               priceCzk: Number(item.priceCzk) || 0,
               category: String(item.category || ''),
               nameEn: String(item.nameEn || item.id || ''),
@@ -3077,7 +3076,7 @@
 
       const currentQty = idx >= 0 ? (parseInt(cart[idx].qty, 10) || 0) : 0;
       const rawNext = isExact ? deltaOrExact : currentQty + deltaOrExact;
-      const nextQty = Math.max(0, Math.min(MAX_TICKET_QTY, rawNext));
+      const nextQty = Math.max(0, rawNext);
 
       if (nextQty === 0) {
         if (idx >= 0) cart.splice(idx, 1);
@@ -3156,12 +3155,11 @@
             </button>
           `;
         } else {
-          const atMax = qty >= MAX_TICKET_QTY;
           actionsBox.innerHTML = `
             <div class="fod-qty-stepper" role="group" aria-label="${escapeText(title)}">
               <button type="button" data-ticket-action="dec" data-ticket-id="${escapeText(id)}" aria-label="${isCs ? 'Snížit počet' : 'Decrease quantity'}">-</button>
-              <input type="number" class="fod-qty-input" min="0" max="${MAX_TICKET_QTY}" step="1" inputmode="numeric" value="${qty}" data-ticket-qty-input="${escapeText(id)}" aria-label="${escapeText(isCs ? `Počet kusů: ${title}` : `Quantity for ${title}`)}">
-              <button type="button" data-ticket-action="inc" data-ticket-id="${escapeText(id)}" aria-label="${isCs ? 'Zvýšit počet' : 'Increase quantity'}"${atMax ? ` disabled title="${isCs ? `Maximum ${MAX_TICKET_QTY} ks` : `Maximum ${MAX_TICKET_QTY}`}"` : ''}>+</button>
+              <input type="number" class="fod-qty-input" min="0" step="1" inputmode="numeric" value="${qty}" data-ticket-qty-input="${escapeText(id)}" aria-label="${escapeText(isCs ? `Počet kusů: ${title}` : `Quantity for ${title}`)}">
+              <button type="button" data-ticket-action="inc" data-ticket-id="${escapeText(id)}" aria-label="${isCs ? 'Zvýšit počet' : 'Increase quantity'}">+</button>
             </div>
           `;
         }
@@ -3225,8 +3223,8 @@
               <div class="fod-cart-line-controls">
                 <div class="fod-qty-stepper">
                   <button type="button" data-ticket-action="dec" data-ticket-id="${escapeText(item.id)}" aria-label="${isCs ? 'Snížit počet' : 'Decrease quantity'}">-</button>
-                  <input type="number" class="fod-qty-input" min="0" max="${MAX_TICKET_QTY}" step="1" inputmode="numeric" value="${item.qty}" data-ticket-qty-input="${escapeText(item.id)}" aria-label="${escapeText(isCs ? `Počet kusů v košíku: ${item.title}` : `Cart quantity for ${item.title}`)}">
-                  <button type="button" data-ticket-action="inc" data-ticket-id="${escapeText(item.id)}" aria-label="${isCs ? 'Zvýšit počet' : 'Increase quantity'}"${item.qty >= MAX_TICKET_QTY ? ` disabled title="${isCs ? `Maximum ${MAX_TICKET_QTY} ks` : `Maximum ${MAX_TICKET_QTY}`}"` : ''}>+</button>
+                  <input type="number" class="fod-qty-input" min="0" step="1" inputmode="numeric" value="${item.qty}" data-ticket-qty-input="${escapeText(item.id)}" aria-label="${escapeText(isCs ? `Počet kusů v košíku: ${item.title}` : `Cart quantity for ${item.title}`)}">
+                  <button type="button" data-ticket-action="inc" data-ticket-id="${escapeText(item.id)}" aria-label="${isCs ? 'Zvýšit počet' : 'Increase quantity'}">+</button>
                 </div>
                 <strong class="fod-cart-line-total">${item.lineTotal.toLocaleString()} CZK</strong>
                 <button type="button" class="fod-btn fod-btn-secondary fod-btn-sm" data-ticket-action="remove" data-ticket-id="${escapeText(item.id)}">
@@ -3356,7 +3354,7 @@
         inputEl.value = String(currentQty);
         return;
       }
-      const clamped = Math.max(0, Math.min(MAX_TICKET_QTY, parsed));
+      const clamped = Math.max(0, parsed);
       if (clamped === currentQty) {
         inputEl.value = String(clamped);
         return;

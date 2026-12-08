@@ -219,7 +219,7 @@ const FESTIVAL_I18N = {
     "program.day3_tag": "Den 3",
     "program.day3_heading": "Neděle 12. července 2026",
     "program.sets_shown": "5 vybraných setů",
-    "dock_artists": "Umělci",
+    "dock_artists": "Účinkující",
     "dock_stages": "Scény",
     "dock_info": "Info",
     "dock_home": "Domů",
