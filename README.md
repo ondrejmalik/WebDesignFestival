@@ -122,7 +122,7 @@ node tests/guard.js --all
 
 ## Tým
 
-- **Ondřej Malík** — vedení projektu, aplikační architektura, testování a CI/CD
-- **David Kostera** — specifikace, informační architektura a vizuální komponenty
-- **František Josef Jankovský** — interaktivní funkce, bilingvní obsah CZ/EN a uživatelské scénáře
-- **Martin Karásek** — praktické informace, doprava/mapa, vstupenky a kontrola přístupnosti
+- Ondřej Malík
+- David Kostera
+- František Josef Jankovský
+- Martin Karásek
