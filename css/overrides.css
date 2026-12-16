@@ -3526,3 +3526,33 @@ html[data-design="04-eventbrite"][data-theme="light"] .fod-status-badge.is-clean
 html[data-design="04-eventbrite"][data-theme="light"] .fod-status-badge.is-clean strong {
   color: #14532d;
 }
+
+/* Separate destructive Clear Schedule action to the far right on My Schedule toolbar */
+html[data-design="04-eventbrite"] #fod-my-schedule-root .fod-plan-summary-actions {
+  width: 100%;
+}
+
+@media (min-width: 720px) {
+  html[data-design="04-eventbrite"] #fod-my-schedule-root #clear-favorites-btn {
+    margin-left: auto;
+  }
+}
+
+/* Reserve fixed space for My Schedule nav badge so toggling 0 <-> N causes 0px navbar shift */
+html[data-design="04-eventbrite"] .eb-header .eb-nav a[href="my-schedule.html"] {
+  position: relative;
+  overflow: visible;
+  margin-right: 34px;
+}
+
+html[data-design="04-eventbrite"] .eb-header .eb-nav a[href="my-schedule.html"] .nav-badge-count {
+  position: absolute;
+  left: calc(100% + 2px);
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+}
+
+html[data-design="04-eventbrite"] .eb-header .eb-nav a[href="my-schedule.html"] .nav-badge-count.is-hidden {
+  display: none;
+}
