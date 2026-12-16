@@ -1144,7 +1144,8 @@ html[data-design="04-eventbrite"] .fod-stage-mini-empty {
 
 /* Scenario 3: Simple, Arrival-First Editorial Info & Search Layout */
 html[data-design="04-eventbrite"] .fod-info-sheet {
-  max-width: 920px;
+  width: 100%;
+  max-width: none;
   margin-inline: auto;
   background-color: #f5f7fa;
   border: 1px solid var(--fod-border);
@@ -1583,9 +1584,10 @@ html[data-design="04-eventbrite"] .fod-map-scroll {
   }
 }
 
-/* Landing page hero staggered text entrance (no inline style="" needed) */
+/* Keep landing page hero stage background steady on navigation (no zoom/shift) */
 html[data-design="04-eventbrite"] .eb-main .eb-hero-img {
-  animation: fodHeroMediaSettle 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: none;
+  transform: none;
 }
 
 html[data-design="04-eventbrite"] .eb-main .eb-hero-kicker,
