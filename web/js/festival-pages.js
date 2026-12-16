@@ -308,9 +308,7 @@
       const isQuickLunarActive = state.stage === 'lunar' && state.timeWindow === 'tonight' && state.day === festCtx.activeDayKey;
       const activeDayObj = data.DAYS.find(d => d.key === festCtx.activeDayKey) || data.DAYS[0];
       const activeDayShort = isCs ? activeDayObj.shortCs : activeDayObj.shortEn;
-      const hasSecondaryActive = state.genre !== 'all' || state.query.trim() !== '';
-      const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 769;
-      const secondaryCount = (state.genre !== 'all' ? 1 : 0) + (state.query.trim() ? 1 : 0);
+      const hasGenreActive = state.genre !== 'all';
       const genres = [
         { key: 'all', en: 'All Genres', cs: 'Všechny žánry' },
         { key: 'ambient', en: 'Ambient', cs: 'Ambient' },
@@ -324,44 +322,34 @@
         { key: 'folk', en: 'Folk', cs: 'Folk' },
         { key: 'bass', en: 'Bass', cs: 'Bass' }
       ];
+      const activeGenreObj = genres.find(g => g.key === state.genre);
+      const activeGenreLabel = activeGenreObj && state.genre !== 'all' ? (isCs ? activeGenreObj.cs : activeGenreObj.en) : '';
 
       root.innerHTML = `
         <nav class="fod-breadcrumbs" aria-label="${isCs ? 'Drobečková navigace' : 'Breadcrumb'}">
-          <a href="index.html">${isCs ? 'Přehled' : 'Overview'}</a>
+          <a href="index.html">${isCs ? 'Domů' : 'Home'}</a>
           <span class="fod-breadcrumb-sep" aria-hidden="true">&gt;</span>
           <span aria-current="page">${isCs ? 'Program' : 'Program'}</span>
         </nav>
 
-        <div class="fod-rain-quickbar" role="region" aria-label="${isCs ? 'Rychlý přístup ke krytému pódiu' : 'Covered stage quick filter'}">
-          <div class="fod-rain-quickbar-copy">
-            <strong>${isCs ? 'Prší nebo hledáte střechu?' : 'Rain or need a roof?'}</strong>
-            <span>${isCs
-              ? `Krytý Lunar Forest Dome (1 800 míst) hraje za každého počasí (${activeDayShort}).`
-              : `Covered Lunar Forest Dome (1,800 cap) runs uninterrupted in all weather (${activeDayShort}).`}</span>
-          </div>
-          <button type="button" id="quick-lunar-btn" class="fod-btn fod-btn-lunar ${isQuickLunarActive ? 'is-active' : ''}" aria-pressed="${isQuickLunarActive}">
-            ${isQuickLunarActive
-              ? (isCs ? '✓ Kryté pódium dnes večer (Zobrazit vše)' : '✓ Covered Stage Tonight (Show All)')
-              : (isCs ? 'Lunar Dome dnes večer (Kryté)' : 'Lunar Dome Tonight (Covered)')}
-          </button>
-        </div>
-
-        <div class="fod-toolbar-panel">
+        <div class="fod-toolbar-panel fod-program-toolbar">
           <div class="fod-plan-summary-row">
             <div class="fod-plan-summary-left">
-              <span class="fod-pill-stat">
-                <strong id="fav-count">${favCount}</strong>
-                <span id="fod-prog-fav-label">${isCs ? 'uloženo v Mém plánu' : 'saved in My Schedule'}</span>
-              </span>
+              <button type="button" id="quick-lunar-btn" class="fod-btn fod-btn-primary fod-btn-lunar-primary ${isQuickLunarActive ? 'is-active' : ''}" aria-pressed="${isQuickLunarActive}" title="${isCs ? `Krytý Lunar Forest Dome (${activeDayShort})` : `Covered Lunar Forest Dome (${activeDayShort})`}">
+                ${isQuickLunarActive
+                  ? (isCs ? `✓ Lunar Dome dnes (${activeDayShort}) · Vše` : `✓ Lunar Dome Tonight (${activeDayShort}) · Show All`)
+                  : (isCs ? 'Lunar Dome dnes večer (Kryté)' : 'Lunar Dome Tonight (Covered)')}
+              </button>
               <button type="button" id="fod-program-conflict-pill" class="fod-conflict-pill is-hidden" aria-controls="fod-program-conflict-slot"></button>
               <span class="fod-status-text" id="filter-status-text" aria-live="polite"></span>
             </div>
             <div class="fod-plan-summary-actions">
-              <a href="my-schedule.html" class="fod-btn fod-btn-primary fod-open-schedule-cta">
-                ${isCs ? 'Otevřít Můj plán' : 'Open My Schedule'} (<span class="fav-count-badge">${favCount}</span>)
+              <a href="my-schedule.html" class="fod-btn fod-btn-secondary fod-open-schedule-cta">
+                <span>${isCs ? '★ Můj plán' : '★ My Schedule'}</span>
+                <span class="fod-cta-count">(<span id="fav-count" class="fav-count-badge">${favCount}</span>)</span>
               </a>
-              <button type="button" id="clear-favorites-btn" class="fod-btn fod-btn-ghost">
-                ${isCs ? 'Vymazat oblíbené' : 'Clear Saved'}
+              <button type="button" id="clear-favorites-btn" class="fod-btn fod-btn-ghost ${favCount === 0 ? 'is-hidden' : ''}">
+                ${isCs ? 'Vymazat plán' : 'Clear Schedule'}
               </button>
             </div>
           </div>
@@ -385,36 +373,33 @@
                 <button type="button" class="fod-chip fod-chip-lunar ${state.stage === 'lunar' ? 'is-active' : ''}" data-filter-stage="lunar" aria-pressed="${state.stage === 'lunar'}">${isCs ? 'Lunar Forest Dome (Kryté)' : 'Lunar Forest Dome (Covered)'}</button>
                 <button type="button" class="fod-chip ${state.timeWindow === 'tonight' ? 'is-active' : ''}" data-filter-window="tonight" aria-pressed="${state.timeWindow === 'tonight'}">${isCs ? 'Večer a noc (18:00-04:00)' : 'Tonight (18:00-04:00)'}</button>
                 <button type="button" id="filter-fav-only" class="fod-chip fod-chip-fav ${state.onlyFavs ? 'is-active' : ''}" aria-pressed="${state.onlyFavs}">
-                  ${isCs ? '★ Jen moje oblíbené' : '★ My Favourites Only'}
+                  ${isCs ? '★ Jen můj plán' : '★ My Schedule Only'}
                 </button>
               </div>
             </div>
 
-            <details class="fod-more-filters" id="fod-more-filters" ${(isDesktop || hasSecondaryActive) ? 'open' : ''}>
+            <div class="fod-search-row">
+              <label for="artist-search-input" class="fod-sr-only">${isCs ? 'Hledat v programu' : 'Search timetable'}</label>
+              <input type="search" id="artist-search-input" class="fod-input"
+                value="${core.escapeHtml(state.query)}"
+                placeholder="${isCs ? 'Filtrovat podle interpreta, žánru nebo pódia...' : 'Filter by artist, genre, or stage...'}">
+              <button type="button" id="clear-search-btn" class="fod-btn fod-btn-secondary">
+                ${isCs ? 'Vymazat' : 'Clear'}
+              </button>
+            </div>
+
+            <details class="fod-more-filters" id="fod-more-filters" ${hasGenreActive ? 'open' : ''}>
               <summary class="fod-more-filters-summary">
-                <span>${isCs ? 'Žánry a vyhledávání' : 'Genres & Search'}</span>
-                ${secondaryCount > 0 ? `<span class="fod-badge is-active">${secondaryCount}</span>` : ''}
+                <span>${isCs ? 'Filtrovat podle žánru' : 'Filter by genre'}</span>
+                ${activeGenreLabel ? `<span class="fod-badge is-active">${core.escapeHtml(activeGenreLabel)}</span>` : ''}
               </summary>
               <div class="fod-more-filters-body">
-                <div class="fod-filter-group">
-                  <span class="fod-filter-group-label">${isCs ? 'Žánry' : 'Genres'}</span>
-                  <div class="fod-filter-row" role="group" aria-label="${isCs ? 'Filtrovat podle žánru' : 'Filter by genre'}">
-                    ${genres.map(g => `
-                      <button type="button" class="fod-chip ${state.genre === g.key ? 'is-active' : ''}" data-filter-genre="${g.key}" aria-pressed="${state.genre === g.key}">
-                        ${isCs ? g.cs : g.en}
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <div class="fod-search-row">
-                  <label for="artist-search-input" class="fod-sr-only">${isCs ? 'Hledat v programu' : 'Search timetable'}</label>
-                  <input type="search" id="artist-search-input" class="fod-input"
-                    value="${core.escapeHtml(state.query)}"
-                    placeholder="${isCs ? 'Filtrovat podle interpreta, žánru nebo pódia...' : 'Filter by artist, genre, or stage...'}">
-                  <button type="button" id="clear-search-btn" class="fod-btn fod-btn-secondary">
-                    ${isCs ? 'Vymazat' : 'Clear'}
-                  </button>
+                <div class="fod-filter-row" role="group" aria-label="${isCs ? 'Filtrovat podle žánru' : 'Filter by genre'}">
+                  ${genres.map(g => `
+                    <button type="button" class="fod-chip ${state.genre === g.key ? 'is-active' : ''}" data-filter-genre="${g.key}" aria-pressed="${state.genre === g.key}">
+                      ${isCs ? g.cs : g.en}
+                    </button>
+                  `).join('')}
                 </div>
               </div>
             </details>
@@ -718,7 +703,7 @@
                 ${isCs ? 'Detail' : 'Details'}<span class="fod-sr-only"> (${core.escapeHtml(p.name)})</span>
               </a>
               <button type="button" class="fod-btn fod-btn-sm fav-toggle-btn ${isFav ? 'is-saved' : ''}" data-perf-id="${p.id}" aria-pressed="${isFav}">
-                ${isFav ? (isCs ? '✓ V plánu' : '✓ In Plan') : (isCs ? '+ Přidat' : '+ Add')}<span class="fod-sr-only"> (${core.escapeHtml(p.name)})</span>
+                ${isFav ? (isCs ? '★ V plánu' : '★ In Schedule') : (isCs ? '☆ Přidat' : '☆ Add')}<span class="fod-sr-only"> (${core.escapeHtml(p.name)})</span>
               </button>
             </div>
           </article>
@@ -987,6 +972,8 @@
         : { total: 0, pairs: [], byId: new Map() };
       const fc = document.getElementById('fav-count');
       if (fc) fc.textContent = String(favIds.size);
+      const clearFavBtn = document.getElementById('clear-favorites-btn');
+      if (clearFavBtn) clearFavBtn.classList.toggle('is-hidden', favIds.size === 0);
 
       syncProgramConflictUi(collisions);
 
@@ -1015,7 +1002,7 @@
           btn.setAttribute('aria-pressed', String(isFav));
           const sr = btn.querySelector('.fod-sr-only');
           const srHtml = sr ? sr.outerHTML : '';
-          btn.innerHTML = `${isFav ? (isCs ? '✓ V plánu' : '✓ In Plan') : (isCs ? '+ Přidat' : '+ Add')}${srHtml}`;
+          btn.innerHTML = `${isFav ? (isCs ? '★ V plánu' : '★ In Schedule') : (isCs ? '☆ Přidat' : '☆ Add')}${srHtml}`;
         }
       });
     }
@@ -1152,7 +1139,7 @@
       root.innerHTML = `
         ${!hasStagesOnPage ? `
         <nav class="fod-breadcrumbs" aria-label="${isCs ? 'Drobečková navigace' : 'Breadcrumb'}">
-          <a href="index.html">${isCs ? 'Přehled' : 'Overview'}</a>
+          <a href="index.html">${isCs ? 'Domů' : 'Home'}</a>
           <span class="fod-breadcrumb-sep" aria-hidden="true">&gt;</span>
           <span aria-current="page">${isCs ? 'Účinkující' : 'Artists'}</span>
         </nav>
@@ -1169,15 +1156,12 @@
         <div class="fod-toolbar-panel">
           <div class="fod-plan-summary-row">
             <div class="fod-plan-summary-left">
-              <span class="fod-pill-stat">
-                <strong id="artists-fav-count">${favCount}</strong>
-                <span>${isCs ? 'uloženo v plánu' : 'saved in plan'}</span>
-              </span>
               <span class="fod-status-text" id="filtered-count" aria-live="polite"></span>
             </div>
             <div class="fod-plan-summary-actions">
-              <a href="my-schedule.html" class="fod-btn fod-btn-primary">
-                ${isCs ? 'Můj plán' : 'My Schedule'} (<span class="fav-count-badge">${favCount}</span>)
+              <a href="my-schedule.html" class="fod-btn fod-btn-secondary">
+                <span>${isCs ? '★ Můj plán' : '★ My Schedule'}</span>
+                <span class="fod-cta-count">(<span id="artists-fav-count" class="fav-count-badge">${favCount}</span>)</span>
               </a>
             </div>
           </div>
@@ -1189,17 +1173,25 @@
               <button type="button" class="fod-chip ${state.day === 'day2' ? 'is-active' : ''}" data-filter-day="day2">${isCs ? 'Sobota 11. 7.' : 'Saturday'}</button>
               <button type="button" class="fod-chip ${state.day === 'day3' ? 'is-active' : ''}" data-filter-day="day3">${isCs ? 'Neděle 12. 7.' : 'Sunday'}</button>
               <button type="button" id="filter-fav-only" class="fod-chip fod-chip-fav ${state.onlyFavs ? 'is-active' : ''}" aria-pressed="${state.onlyFavs}">
-                ${isCs ? '★ Jen oblíbení' : '★ My Favourites Only'}
+                ${isCs ? '★ Jen můj plán' : '★ My Schedule Only'}
               </button>
             </div>
 
-            <div class="fod-filter-row" role="group" aria-label="${isCs ? 'Žánr' : 'Genre'}">
-              ${genres.map(g => `
-                <button type="button" class="fod-chip ${state.genre === g.key ? 'is-active' : ''}" data-filter-genre="${g.key}">
-                  ${isCs ? g.cs : g.en}
-                </button>
-              `).join('')}
-            </div>
+            <details class="fod-more-filters" ${state.genre !== 'all' ? 'open' : ''}>
+              <summary class="fod-more-filters-summary">
+                <span>${isCs ? 'Filtrovat podle žánru' : 'Filter by genre'}</span>
+                ${state.genre !== 'all' ? `<span class="fod-badge is-active">${core.escapeHtml(isCs ? (genres.find(g => g.key === state.genre) || {}).cs || state.genre : (genres.find(g => g.key === state.genre) || {}).en || state.genre)}</span>` : ''}
+              </summary>
+              <div class="fod-more-filters-body">
+                <div class="fod-filter-row" role="group" aria-label="${isCs ? 'Žánr' : 'Genre'}">
+                  ${genres.map(g => `
+                    <button type="button" class="fod-chip ${state.genre === g.key ? 'is-active' : ''}" data-filter-genre="${g.key}">
+                      ${isCs ? g.cs : g.en}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </details>
 
             <div class="fod-search-row">
               <label for="artist-search-input" class="fod-sr-only">${isCs ? 'Vyhledat interpreta' : 'Search performers'}</label>
@@ -1298,7 +1290,7 @@
                 ${isCs ? 'Detail profilu' : 'View Profile'}
               </a>
               <button type="button" class="fod-btn fod-btn-sm artist-fav-btn ${isFav ? 'is-saved' : ''}" data-perf-id="${p.id}" aria-pressed="${isFav}">
-                ${isFav ? (isCs ? '★ V plánu' : '★ Saved') : (isCs ? '☆ Přidat' : '☆ Add')}
+                ${isFav ? (isCs ? '★ V plánu' : '★ In Schedule') : (isCs ? '☆ Přidat' : '☆ Add')}
               </button>
             </div>
           </article>
@@ -1376,7 +1368,7 @@
           btn.classList.toggle('is-saved', isFav);
           btn.setAttribute('aria-pressed', String(isFav));
           btn.textContent = isFav
-            ? (isCs ? '★ V plánu' : '★ Saved')
+            ? (isCs ? '★ V plánu' : '★ In Schedule')
             : (isCs ? '☆ Přidat' : '☆ Add');
         }
       });
@@ -1494,9 +1486,9 @@
         backUrl = 'search.html';
         crumbName = isCs ? 'Vyhledávání' : 'Search';
       } else if (from === 'home') {
-        backLabel = isCs ? 'Zpět na Přehled' : 'Back to Overview';
+        backLabel = isCs ? 'Zpět domů' : 'Back to Home';
         backUrl = 'index.html#featured-heading';
-        crumbName = isCs ? 'Přehled' : 'Overview';
+        crumbName = isCs ? 'Domů' : 'Home';
       }
 
       document.title = `${artist.name} - Festival of Darkness 2`;
@@ -1508,7 +1500,7 @@
 
       root.innerHTML = `
         <nav class="fod-breadcrumbs" aria-label="Breadcrumb">
-          <a href="index.html">${isCs ? 'Přehled' : 'Overview'}</a>
+          <a href="index.html">${isCs ? 'Domů' : 'Home'}</a>
           ${midCrumbHtml}
           <span aria-hidden="true">/</span>
           <span>${core.escapeHtml(artist.name)}</span>
@@ -1526,7 +1518,7 @@
               <p class="fod-detail-sub">${core.escapeHtml(artist.genre)} · ${core.escapeHtml(dayLabel)} · ${renderTimeRangeHtml(artist.dayKey, artist.time, core)}</p>
               <div class="fod-detail-cta-row">
                 <button type="button" id="profile-star-btn" class="fod-btn ${isFav ? 'fod-btn-primary is-saved' : 'fod-btn-primary'}" aria-pressed="${isFav}">
-                  ${isFav ? (isCs ? '✓ Uloženo v Mém plánu' : '✓ Saved in My Schedule') : (isCs ? '★ Přidat do Mého plánu' : '★ Add to My Schedule')}
+                  ${isFav ? (isCs ? '★ V Mém plánu' : '★ In My Schedule') : (isCs ? '☆ Přidat do Mého plánu' : '☆ Add to My Schedule')}
                 </button>
                 <a href="${backUrl}" id="detail-back-btn" class="fod-btn fod-btn-secondary">← ${core.escapeHtml(backLabel)}</a>
               </div>
@@ -1763,7 +1755,7 @@
                   <span class="fod-stage-mini-genre">${core.escapeHtml(p.genre)}</span>
                 </div>
                 <button type="button" class="fod-btn fod-btn-sm fav-toggle-btn ${isFav ? 'is-saved' : ''}" data-perf-id="${p.id}" aria-pressed="${isFav}">
-                  ${isFav ? (isCs ? '✓ V plánu' : '✓ Saved') : (isCs ? '+ Přidat' : '+ Add')}<span class="fod-sr-only"> (${core.escapeHtml(p.name)})</span>
+                  ${isFav ? (isCs ? '★ V plánu' : '★ In Schedule') : (isCs ? '☆ Přidat' : '☆ Add')}<span class="fod-sr-only"> (${core.escapeHtml(p.name)})</span>
                 </button>
               </li>
             `;
@@ -1797,7 +1789,7 @@
 
       root.innerHTML = `
         <nav class="fod-breadcrumbs" aria-label="${isCs ? 'Drobečková navigace' : 'Breadcrumb'}">
-          <a href="index.html">${isCs ? 'Přehled' : 'Overview'}</a>
+          <a href="index.html">${isCs ? 'Domů' : 'Home'}</a>
           <span class="fod-breadcrumb-sep" aria-hidden="true">&gt;</span>
           <span aria-current="page">${isCs ? 'Pódia a areál' : 'Stages & Grounds'}</span>
         </nav>
@@ -2005,9 +1997,9 @@
 
       root.innerHTML = `
         <nav class="fod-breadcrumbs" aria-label="${isCs ? 'Drobečková navigace' : 'Breadcrumb'}">
-          <a href="index.html">${isCs ? 'Přehled' : 'Overview'}</a>
+          <a href="index.html">${isCs ? 'Domů' : 'Home'}</a>
           <span class="fod-breadcrumb-sep" aria-hidden="true">&gt;</span>
-          <span aria-current="page">${isCs ? 'Praktické informace' : 'Practical Info'}</span>
+          <span aria-current="page">${isCs ? 'Praktické info' : 'Practical Info'}</span>
         </nav>
         <div class="fod-info-sheet">
           <div class="fod-info-top">
@@ -2429,13 +2421,13 @@
         </nav>
         <div class="fod-toolbar-panel">
           <div class="fod-plan-summary-actions">
-            <a href="program.html" class="fod-btn fod-btn-primary">${isCs ? '+ Přidat z Programu' : '+ Add from Program'}</a>
-            <button type="button" id="share-schedule-btn" class="fod-btn fod-btn-secondary">${isCs ? 'Sdílet plán' : 'Share My Plan'}</button>
+            <a href="program.html" class="fod-btn fod-btn-primary">${isCs ? '☆ Přidat z Programu' : '☆ Add from Program'}</a>
+            <button type="button" id="share-schedule-btn" class="fod-btn fod-btn-secondary">${isCs ? 'Sdílet plán' : 'Share My Schedule'}</button>
             <button type="button" id="export-schedule-btn" class="fod-btn fod-btn-secondary fod-btn-with-icon" aria-describedby="export-schedule-hint">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M12 14v4"/><path d="m9.5 16.5 2.5 2.5 2.5-2.5"/></svg>
               <span>${isCs ? 'Stáhnout do kalendáře (.ics)' : 'Download Calendar (.ics)'}</span>
             </button>
-            <button type="button" id="clear-favorites-btn" class="fod-btn fod-btn-ghost">${isCs ? 'Vymazat vše' : 'Clear All'}</button>
+            <button type="button" id="clear-favorites-btn" class="fod-btn fod-btn-ghost">${isCs ? 'Vymazat plán' : 'Clear Schedule'}</button>
           </div>
           <p id="export-schedule-hint" class="fod-export-hint">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
@@ -2614,7 +2606,33 @@
     root.addEventListener('click', e => {
       const rem = e.target && e.target.closest && e.target.closest('.remove-btn[data-id]');
       if (rem) {
-        core.toggleFavoriteById(rem.getAttribute('data-id'));
+        const id = rem.getAttribute('data-id');
+        if (!id) return;
+        const prevFavs = core.getFavorites();
+        const prevIdx = prevFavs.findIndex(f => f.id === id);
+        if (prevIdx === -1) return;
+        const removedItem = prevFavs[prevIdx];
+        const isCs = core.getLang() === 'cs';
+        core.toggleFavoriteById(id, { silent: true });
+        const label = removedItem.artist || removedItem.name || id;
+        core.showToast(
+          isCs ? `${label} odebráno z Mého plánu.` : `${label} removed from My Schedule.`,
+          {
+            duration: 6000,
+            action: {
+              label: isCs ? 'Vrátit zpět' : 'Undo',
+              onClick: () => {
+                const cur = core.getFavorites();
+                if (!cur.some(f => f.id === id)) {
+                  const next = cur.slice();
+                  next.splice(Math.min(prevIdx, next.length), 0, removedItem);
+                  core.saveFavorites(next, { lastToggledId: id, added: true, restored: true });
+                  core.showToast(isCs ? `${label} vráceno do Mého plánu.` : `${label} restored to My Schedule.`);
+                }
+              }
+            }
+          }
+        );
       }
     });
 
@@ -2839,7 +2857,7 @@
               <div class="fod-search-item-actions">
                 <a href="artist-detail.html?id=${p.id}&from=search#${p.id}" class="fod-btn fod-btn-secondary fod-btn-sm">${isCs ? 'Profil' : 'View Profile'}</a>
                 <button type="button" class="fod-btn fod-btn-sm fav-toggle-btn ${isFav ? 'is-saved' : ''}" data-perf-id="${p.id}" aria-pressed="${isFav}">
-                  ${isFav ? (isCs ? '✓ V plánu' : '✓ In Plan') : (isCs ? '+ Přidat' : '+ Add')}
+                  ${isFav ? (isCs ? '★ V plánu' : '★ In Schedule') : (isCs ? '☆ Přidat' : '☆ Add')}
                 </button>
               </div>
             </article>

@@ -11,7 +11,7 @@
       locationCs: 'Kutná Hora, Česká republika',
       datesEn: '10-12 Jul 2026',
       datesCs: '10.-12. 7. 2026',
-      email: 'info@festivalofdarkness.com',
+      email: 'info@festivaltemnoty.cz',
       phone: '+420 800 202 600'
     },
     DAYS: [

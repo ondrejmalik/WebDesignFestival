@@ -2,14 +2,14 @@
 const FESTIVAL_I18N = {
   en: {
     "brand.short": "Festival of Darkness 2",
-    "nav.overview": "Overview",
+    "nav.overview": "Home",
     "nav.program": "Program",
     "nav.artists": "Artists",
     "nav.stages": "Stages",
     "nav.info": "Practical Info",
     "nav.schedule": "My Schedule",
     "nav.tickets": "Tickets",
-    "breadcrumb.home": "Overview",
+    "breadcrumb.home": "Home",
     "breadcrumb.tickets": "Tickets & Passes",
     "lang_code": "CZ",
     "lang_switch": "CZ",
@@ -79,13 +79,13 @@ const FESTIVAL_I18N = {
     "dock_info": "Info",
     "dock_home": "Home",
     "dock_program": "Program",
-    "dock_plan": "My Plan",
+    "dock_plan": "My Schedule",
     "dock_search": "Search",
     "prog_plan_label": "My Schedule:",
-    "prog_open_plan": "Open My Schedule",
-    "col_plan": "Plan",
-    "prog_add": "+ Add",
-    "prog_added": "✓ In Plan",
+    "prog_open_plan": "My Schedule",
+    "col_plan": "Schedule",
+    "prog_add": "☆ Add",
+    "prog_added": "★ In Schedule",
     "hero_location": "KUTNÁ HORA, CZECH REPUBLIC",
     "hero_badge_meta": "3 DAYS · 60 ARTISTS · 2 STAGES",
     "hero_date_display": "10-12 JULY 2026",
@@ -97,7 +97,7 @@ const FESTIVAL_I18N = {
     "fod_footer_col_info": "PRACTICAL INFO",
     "fod_footer_col_contact": "CONTACT",
     "fod_footer_follow": "FOLLOW US",
-    "fod_footer_nav_home": "Overview",
+    "fod_footer_nav_home": "Home",
     "fod_footer_nav_program": "Program",
     "fod_footer_nav_artists": "Artists",
     "fod_footer_nav_artist_detail": "Artist Spotlight",
@@ -138,7 +138,7 @@ const FESTIVAL_I18N = {
     "fod_footer_stats": "3 days, 60 acts, 2 stages",
     "fod_footer_addr_full": "Sedlec Festival Grounds, 284 03 Kutná Hora",
     "fod_footer_col_stages_tickets": "Stages & Tickets",
-    "fod_footer_info_guide": "Visitor Guide",
+    "fod_footer_info_guide": "Practical Info",
     "nav.search_toggle": "Open search",
     "nav.search_close": "Close search",
     "nav.search_label": "Search festival",
@@ -146,15 +146,15 @@ const FESTIVAL_I18N = {
     "nav.search_submit": "Submit search"
   },
   cs: {
-    "brand.short": "Festival Temnoty 2",
-    "nav.overview": "Přehled",
+    "brand.short": "Festival of Darkness 2",
+    "nav.overview": "Domů",
     "nav.program": "Program",
     "nav.artists": "Účinkující",
     "nav.stages": "Pódia",
     "nav.info": "Praktické info",
     "nav.schedule": "Můj plán",
     "nav.tickets": "Vstupenky",
-    "breadcrumb.home": "Přehled",
+    "breadcrumb.home": "Domů",
     "breadcrumb.tickets": "Vstupenky a pasy",
     "lang_code": "EN",
     "lang_switch": "EN",
@@ -227,10 +227,10 @@ const FESTIVAL_I18N = {
     "dock_plan": "Můj plán",
     "dock_search": "Hledat",
     "prog_plan_label": "Můj plán:",
-    "prog_open_plan": "Otevřít Můj plán",
+    "prog_open_plan": "Můj plán",
     "col_plan": "Plán",
-    "prog_add": "+ Přidat",
-    "prog_added": "✓ V plánu",
+    "prog_add": "☆ Přidat",
+    "prog_added": "★ V plánu",
     "hero_location": "KUTNÁ HORA, ČESKÁ REPUBLIKA",
     "hero_badge_meta": "3 DNY · 60 INTERPRETŮ · 2 SCÉNY",
     "hero_date_display": "10.-12. ČERVENCE 2026",
@@ -242,7 +242,7 @@ const FESTIVAL_I18N = {
     "fod_footer_col_info": "PRAKTICKÉ INFO",
     "fod_footer_col_contact": "KONTAKT",
     "fod_footer_follow": "SLEDUJTE NÁS",
-    "fod_footer_nav_home": "Přehled",
+    "fod_footer_nav_home": "Domů",
     "fod_footer_nav_program": "Program",
     "fod_footer_nav_artists": "Účinkující",
     "fod_footer_nav_artist_detail": "Detail interpreta",
@@ -264,7 +264,7 @@ const FESTIVAL_I18N = {
     "fod_footer_social_sp": "Spotify (ukázkový odkaz)",
     "fod_footer_social_yt": "YouTube (ukázkový odkaz)",
     "fod_footer_social_x": "X (ukázkový odkaz)",
-    "fod_footer_copy": "© 2026 Festival Temnoty 2 · Darkness Collective CZ",
+    "fod_footer_copy": "© 2026 Festival of Darkness 2 · Darkness Collective CZ",
     "fod_footer_top": "NAHORU ↑",
     "fod_footer_top_short": "Nahoru",
     "fod_footer_meta_dates": "10.-12. 7. 2026",
@@ -283,7 +283,7 @@ const FESTIVAL_I18N = {
     "fod_footer_stats": "3 dny, 60 interpretů, 2 scény",
     "fod_footer_addr_full": "Areál Sedlec, 284 03 Kutná Hora",
     "fod_footer_col_stages_tickets": "Scény a vstupenky",
-    "fod_footer_info_guide": "Průvodce areálem",
+    "fod_footer_info_guide": "Praktické info",
     "nav.search_toggle": "Otevřít vyhledávání",
     "nav.search_close": "Zavřít vyhledávání",
     "nav.search_label": "Vyhledat na festivalu",
@@ -300,6 +300,18 @@ function formatCzPlural(count, one, few, many) {
 }
 
 function getFestivalLang() {
+  try {
+    if (
+      typeof location !== "undefined" &&
+      location.protocol === "file:" &&
+      typeof window !== "undefined" &&
+      typeof window.name === "string" &&
+      window.name.indexOf("FOD2_STATE:") === 0
+    ) {
+      const st = JSON.parse(window.name.slice(11));
+      if (st && (st.lang === "cs" || st.lang === "en")) return st.lang;
+    }
+  } catch (e) {}
   try {
     const saved = localStorage.getItem("festival_lang");
     if (saved === "cs" || saved === "en") return saved;
@@ -360,6 +372,16 @@ function setFestivalLang(lang) {
   } catch (e) {
     // Ignore storage errors
   }
+  try {
+    if (typeof location !== "undefined" && location.protocol === "file:" && typeof window !== "undefined") {
+      let prev = {};
+      if (typeof window.name === "string" && window.name.indexOf("FOD2_STATE:") === 0) {
+        prev = JSON.parse(window.name.slice(11)) || {};
+      }
+      prev.lang = normalized;
+      window.name = "FOD2_STATE:" + JSON.stringify(prev);
+    }
+  } catch (e) {}
   applyFestivalTranslations(normalized);
   return normalized;
 }

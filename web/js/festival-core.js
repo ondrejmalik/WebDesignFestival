@@ -6,7 +6,36 @@
   const CART_KEY = 'festival_cart';
   const THEME_KEY = 'festival_theme';
   const LANG_COMPAT_KEY = 'festival_language';
+  const FILE_STATE_PREFIX = 'FOD2_STATE:';
   const DARK_NATIVE_DESIGNS = new Set(['05-linear', '06-neurosama', '09-wand', '11-zzz']);
+
+  function isFileProtocol() {
+    try {
+      return window.location && window.location.protocol === 'file:';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function readFileState() {
+    try {
+      if (!isFileProtocol()) return null;
+      if (typeof window.name === 'string' && window.name.indexOf(FILE_STATE_PREFIX) === 0) {
+        const parsed = JSON.parse(window.name.slice(FILE_STATE_PREFIX.length));
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function writeFileState(patch) {
+    try {
+      if (!isFileProtocol()) return;
+      const prev = readFileState() || {};
+      const next = Object.assign({}, prev, patch || {});
+      window.name = FILE_STATE_PREFIX + JSON.stringify(next);
+    } catch (e) {}
+  }
 
   function getDesignId() {
     const attr = document.documentElement.getAttribute('data-design');
@@ -79,6 +108,11 @@
   // =========================================================================
   function getFestivalTheme() {
     try {
+      const fileState = readFileState();
+      if (fileState && (fileState.theme === 'dark' || fileState.theme === 'light')) {
+        try { localStorage.setItem(THEME_KEY, fileState.theme); } catch (e) {}
+        return fileState.theme;
+      }
       const saved = localStorage.getItem(THEME_KEY);
       if (saved === 'dark' || saved === 'light') return saved;
     } catch (e) {}
@@ -125,6 +159,7 @@
     try {
       localStorage.setItem(THEME_KEY, target);
     } catch (e) {}
+    writeFileState({ theme: target });
     applyTheme(target);
     try {
       window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: target } }));
@@ -158,12 +193,12 @@
   // LANGUAGE BRIDGE (enhances each design's v2/js/lang.js cleanly)
   // =========================================================================
   const NAV_LABELS = {
-    'index.html': { en: 'Overview', cs: 'Přehled' },
+    'index.html': { en: 'Home', cs: 'Domů' },
     'program.html': { en: 'Program', cs: 'Program' },
-    'artists.html': { en: 'Artists & Stages', cs: 'Účinkující & Pódia' },
-    'stages.html': { en: 'Artists & Stages', cs: 'Účinkující & Pódia' },
+    'artists.html': { en: 'Artists', cs: 'Účinkující' },
+    'stages.html': { en: 'Stages', cs: 'Pódia' },
     'tickets.html': { en: 'Tickets', cs: 'Vstupenky' },
-    'practical-info.html': { en: 'Info & Search', cs: 'Info & Hledání' },
+    'practical-info.html': { en: 'Practical Info', cs: 'Praktické info' },
     'my-schedule.html': { en: 'My Schedule', cs: 'Můj plán' },
     'search.html': { en: 'Search', cs: 'Hledat' }
   };
@@ -287,6 +322,7 @@
 
     updateThemeButtons(getFestivalTheme());
     updateMobileScheduleButtons(getFavorites().length, lang);
+    updateMobileTicketsButtons(getCartCount(), lang);
   }
 
   function updateMobileScheduleButtons(count, langOverride) {
@@ -296,6 +332,18 @@
       ? (c > 0 ? `Můj plán (${c})` : 'Můj plán')
       : (c > 0 ? `My Schedule (${c})` : 'My Schedule');
     document.querySelectorAll('.fod-mobile-schedule-btn').forEach(btn => {
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    });
+  }
+
+  function updateMobileTicketsButtons(count, langOverride) {
+    const isCs = (langOverride || getLang()) === 'cs';
+    const c = typeof count === 'number' ? count : getCartCount();
+    const label = isCs
+      ? (c > 0 ? `Vstupenky (${c})` : 'Vstupenky')
+      : (c > 0 ? `Tickets (${c})` : 'Tickets');
+    document.querySelectorAll('.fod-mobile-tickets-btn').forEach(btn => {
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
     });
@@ -326,6 +374,7 @@
       try {
         localStorage.setItem(LANG_COMPAT_KEY, normalized);
       } catch (e) {}
+      writeFileState({ lang: normalized });
       document.documentElement.lang = normalized;
       applyExtraTranslations(normalized);
       try {
@@ -341,9 +390,11 @@
 
     bindLangButtonsClean();
 
-    // Sync initial language cleanly if festival_language was set on another design
+    // Sync initial language cleanly if festival_language was set on another design or via file:/// window.name
     try {
-      const compat = localStorage.getItem(LANG_COMPAT_KEY);
+      const fileState = readFileState();
+      const fileLang = fileState && (fileState.lang === 'cs' || fileState.lang === 'en') ? fileState.lang : null;
+      const compat = fileLang || localStorage.getItem(LANG_COMPAT_KEY);
       if ((compat === 'cs' || compat === 'en') && compat !== getLang()) {
         window.setFestivalLang(compat);
       } else {
@@ -428,7 +479,8 @@
     return getFavorites().some(f => f.id === id);
   }
 
-  function toggleFavoriteById(id) {
+  function toggleFavoriteById(id, opts) {
+    const options = opts && typeof opts === 'object' ? opts : {};
     const favs = getFavorites();
     const idx = favs.findIndex(f => f.id === id);
     let added = false;
@@ -443,6 +495,7 @@
     }
     const conflicts = added ? getCollisionsForItem(id, favs) : [];
     saveFavorites(favs, { lastToggledId: id, added, conflicts });
+    if (options.silent) return added;
     const cat = getCatalogMap()[id];
     const name = cat ? cat.name : id;
 
@@ -556,6 +609,7 @@
       el.setAttribute('data-count', String(count));
       el.classList.toggle('is-hidden', count === 0);
     });
+    updateMobileTicketsButtons(count);
   }
 
   // =========================================================================
@@ -717,11 +771,13 @@
   let toastTimer = null;
   let toastDuration = 2600;
   let toastPaused = false;
+  let toastActionHandler = null;
 
   function hideToast() {
     clearTimeout(toastTimer);
     toastTimer = null;
     toastPaused = false;
+    toastActionHandler = null;
     const el = document.getElementById('fod-toast');
     if (el) el.classList.remove('is-visible');
   }
@@ -736,10 +792,13 @@
     if (!document.body) return;
     const options = opts && typeof opts === 'object' ? opts : {};
     const isConflict = options.variant === 'conflict';
+    const rawAction = options.action && options.action.label ? options.action : null;
+    const hasLinkAction = Boolean(rawAction && rawAction.href);
+    const hasCallbackAction = Boolean(rawAction && typeof rawAction.onClick === 'function');
+    const isRich = isConflict || hasLinkAction || hasCallbackAction;
     const duration = typeof options.duration === 'number' && options.duration > 0
       ? options.duration
-      : (isConflict ? 6000 : 2600);
-    const action = options.action && options.action.label && options.action.href ? options.action : null;
+      : (isConflict ? 6000 : (hasCallbackAction ? 5500 : 2600));
 
     let el = document.getElementById('fod-toast');
     if (!el) {
@@ -771,21 +830,35 @@
       el.addEventListener('click', e => {
         if (e.target && e.target.closest && e.target.closest('.fod-toast-close')) {
           hideToast();
+          return;
+        }
+        const actionBtn = e.target && e.target.closest && e.target.closest('button.fod-toast-action');
+        if (actionBtn && typeof toastActionHandler === 'function') {
+          const fn = toastActionHandler;
+          hideToast();
+          fn();
         }
       });
       document.body.appendChild(el);
     }
 
+    toastActionHandler = hasCallbackAction ? rawAction.onClick : null;
     el.classList.toggle('is-conflict', isConflict);
+    el.classList.toggle('is-action', !isConflict && isRich);
     el.setAttribute('role', isConflict ? 'alert' : 'status');
     el.setAttribute('aria-live', isConflict ? 'assertive' : 'polite');
 
-    if (isConflict) {
-      const iconHtml = '<svg class="fod-toast-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
-      const msgHtml = `<span class="fod-toast-msg">${escapeHtml(msg)}</span>`;
-      const actionHtml = action
-        ? `<a class="fod-toast-action" href="${escapeHtml(action.href)}">${escapeHtml(action.label)}</a>`
+    if (isRich) {
+      const iconHtml = isConflict
+        ? '<svg class="fod-toast-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
         : '';
+      const msgHtml = `<span class="fod-toast-msg">${escapeHtml(msg)}</span>`;
+      let actionHtml = '';
+      if (hasLinkAction) {
+        actionHtml = `<a class="fod-toast-action" href="${escapeHtml(rawAction.href)}">${escapeHtml(rawAction.label)}</a>`;
+      } else if (hasCallbackAction) {
+        actionHtml = `<button type="button" class="fod-toast-action" data-toast-undo="true">${escapeHtml(rawAction.label)}</button>`;
+      }
       const closeHtml = `<button type="button" class="fod-toast-close" aria-label="${escapeHtml(t('Dismiss notification', 'Zavřít upozornění'))}">&times;</button>`;
       el.innerHTML = `<span class="fod-toast-body">${iconHtml}${msgHtml}</span><span class="fod-toast-actions">${actionHtml}${closeHtml}</span>`;
     } else {
@@ -828,21 +901,21 @@
     });
     updateThemeButtons(getFestivalTheme());
 
-    // 1b. Mobile/tablet top-right My Schedule shortcut in .eb-header-actions
+    // 1b. Mobile/tablet top-right Tickets shortcut in .eb-header-actions (swapped with My Schedule in bottom dock)
     document.querySelectorAll('.eb-header-actions').forEach(actions => {
-      if (!actions.querySelector('.fod-mobile-schedule-btn')) {
-        const schedLink = document.createElement('a');
-        schedLink.href = 'my-schedule.html';
-        schedLink.className = 'fod-mobile-schedule-btn';
-        schedLink.innerHTML =
-          '<svg class="fod-mobile-schedule-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
-          '<span class="nav-badge-count is-hidden">0</span>';
-        const isOnSchedule = getCurrentPage() === 'my-schedule.html';
-        if (isOnSchedule) {
-          schedLink.classList.add('is-active');
-          schedLink.setAttribute('aria-current', 'page');
+      if (!actions.querySelector('.fod-mobile-tickets-btn')) {
+        const ticketsLink = document.createElement('a');
+        ticketsLink.href = 'tickets.html';
+        ticketsLink.className = 'fod-mobile-tickets-btn';
+        ticketsLink.innerHTML =
+          '<svg class="fod-mobile-tickets-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>' +
+          '<span class="fod-cart-badge is-hidden" data-count="0" aria-hidden="true"></span>';
+        const isOnTickets = getCurrentPage() === 'tickets.html';
+        if (isOnTickets) {
+          ticketsLink.classList.add('is-active');
+          ticketsLink.setAttribute('aria-current', 'page');
         }
-        actions.insertBefore(schedLink, actions.firstChild);
+        actions.insertBefore(ticketsLink, actions.firstChild);
       }
     });
 
@@ -852,9 +925,14 @@
         const badge = document.createElement('span');
         badge.className = 'nav-badge-count is-hidden';
         badge.textContent = '0';
-        const labelEl = a.querySelector('.dock-label') || a;
-        labelEl.appendChild(document.createTextNode(' '));
-        labelEl.appendChild(badge);
+        if (a.closest('.bottom-nav-dock')) {
+          a.classList.add('bottom-dock-schedule');
+          a.appendChild(badge);
+        } else {
+          const labelEl = a.querySelector('.dock-label') || a;
+          labelEl.appendChild(document.createTextNode(' '));
+          labelEl.appendChild(badge);
+        }
       }
     });
 
@@ -1271,6 +1349,16 @@
   }
 
   window.addEventListener('festivalCartChanged', () => updateAllCartBadges());
+
+  window.addEventListener('pageshow', () => {
+    applyTheme(getFestivalTheme());
+    const langNow = getLang();
+    if (document.documentElement.lang !== langNow && typeof window.setFestivalLang === 'function') {
+      window.setFestivalLang(langNow);
+    }
+    updateAllFavBadges();
+    updateAllCartBadges();
+  });
 
   window.addEventListener('storage', e => {
     if (!e || e.key === THEME_KEY) applyTheme(getFestivalTheme());

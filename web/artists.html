@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>(function(){try{var t=localStorage.getItem("festival_theme")||document.documentElement.getAttribute("data-native-theme")||"light";if(t!=="dark"&&t!=="light")t="light";var r=document.documentElement;r.setAttribute("data-theme",t);r.classList.toggle("dark-mode",t==="dark");r.classList.toggle("light-mode",t!=="dark");}catch(e){}})();</script>
+  <script>(function(){try{var wn="";if(location.protocol==="file:"&&typeof window.name==="string"&&window.name.indexOf("FOD2_STATE:")===0){var st=JSON.parse(window.name.slice(11));if(st&&(st.theme==="dark"||st.theme==="light"))wn=st.theme;}var t=wn||localStorage.getItem("festival_theme")||document.documentElement.getAttribute("data-native-theme")||"light";if(t!=="dark"&&t!=="light")t="light";var r=document.documentElement;r.setAttribute("data-theme",t);r.classList.toggle("dark-mode",t==="dark");r.classList.toggle("light-mode",t!=="dark");}catch(e){}})();</script>
   <title>Artists (60 Performers) - Festival of Darkness 2</title>
   <meta name="description" content="Browse all 60 performers at Festival of Darkness 2 in Kutná Hora (10–12 July 2026). Filter artists by day, stage, genre, country, or keyword and save favorites to your personal schedule.">
   <meta property="og:title" content="Artists (60 Performers) - Festival of Darkness 2">
@@ -103,7 +103,7 @@
           <p class="eb-footer-col-heading" id="eb-footer-nav-festival" data-i18n="fod_footer_col_festival">FESTIVAL</p>
           <nav aria-labelledby="eb-footer-nav-festival">
             <ul class="eb-footer-links-list">
-              <li><a href="index.html" class="eb-footer-link" data-i18n="fod_footer_nav_home">Overview</a></li>
+              <li><a href="index.html" class="eb-footer-link" data-i18n="fod_footer_nav_home">Home</a></li>
               <li><a href="program.html" class="eb-footer-link" data-i18n="fod_footer_nav_program">Program</a></li>
               <li><a href="artists.html" class="eb-footer-link" data-i18n="fod_footer_nav_artists" aria-current="page">Artists</a></li>
               <li><a href="my-schedule.html" class="eb-footer-link"><span data-i18n="fod_footer_nav_schedule">My Schedule</span><span class="nav-badge-count is-hidden">0</span></a></li>
@@ -128,7 +128,7 @@
           <p class="eb-footer-col-heading" id="eb-footer-nav-info" data-i18n="fod_footer_col_info">PRACTICAL INFO</p>
           <nav aria-labelledby="eb-footer-nav-info">
             <ul class="eb-footer-links-list">
-              <li><a href="practical-info.html" class="eb-footer-link" data-i18n="fod_footer_info_guide">Visitor Guide</a></li>
+              <li><a href="practical-info.html" class="eb-footer-link" data-i18n="fod_footer_info_guide">Practical Info</a></li>
               <li><a href="practical-info.html#doprava" class="eb-footer-link" data-i18n="fod_footer_info_travel">Getting There</a></li>
               <li><a href="practical-info.html#kemp" class="eb-footer-link" data-i18n="fod_footer_info_camp">Camping &amp; Stay</a></li>
               <li><a href="practical-info.html#cashless" class="eb-footer-link" data-i18n="fod_footer_info_cashless">Cashless &amp; Grounds</a></li>
@@ -157,7 +157,7 @@
     </a>
     <a href="practical-info.html" class="bottom-dock-item" data-page="practical-info.html">
       <span class="dock-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
-      <span class="dock-label" data-i18n="dock_info">Info & Search</span>
+      <span class="dock-label" data-i18n="dock_info">Info</span>
     </a>
     <a href="index.html" class="bottom-dock-item bottom-dock-home" data-page="index.html">
       <span class="dock-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
@@ -167,9 +167,9 @@
       <span class="dock-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span>
       <span class="dock-label" data-i18n="dock_program">Program</span>
     </a>
-    <a href="tickets.html" class="bottom-dock-item bottom-dock-tickets" data-page="tickets.html">
-      <span class="dock-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span>
-      <span class="dock-label" data-i18n="dock_tickets">Tickets</span>
+    <a href="my-schedule.html" class="bottom-dock-item bottom-dock-schedule" data-page="my-schedule.html">
+      <span class="dock-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+      <span class="dock-label" data-i18n="dock_plan">My Schedule</span>
     </a>
   </nav>
 

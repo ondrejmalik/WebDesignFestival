@@ -771,7 +771,8 @@ html[data-design="04-eventbrite"] .fod-time-cell {
   }
 
   html[data-design="04-eventbrite"] .bottom-nav-dock .dock-label {
-    font-size: 11px;
+    font-size: 10px;
+    letter-spacing: -0.015em;
     line-height: 1.15;
     max-width: 100%;
     overflow: hidden;
@@ -3138,4 +3139,390 @@ html[data-design="04-eventbrite"] .eb-floating-top-btn:focus-visible {
   html[data-design="04-eventbrite"] .fod-plan-card {
     transition: none;
   }
+}
+
+/* =========================================================================
+   CROSS-REVIEW REFINEMENTS (N1, N2, N6, N7)
+   ========================================================================= */
+
+/* N1: Mobile header Tickets button (swapped with My Schedule in bottom dock) */
+html[data-design="04-eventbrite"] .fod-mobile-tickets-btn {
+  display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: var(--eb-radius-sm);
+  border: 1px solid var(--fod-border-strong);
+  background-color: var(--fod-surface);
+  color: var(--fod-text);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+html[data-design="04-eventbrite"][data-theme="dark"] .fod-mobile-tickets-btn {
+  background-color: #1f2633;
+  color: #f3f4f6;
+  border-color: #475569;
+}
+
+html[data-design="04-eventbrite"] .fod-mobile-tickets-btn:hover,
+html[data-design="04-eventbrite"] .fod-mobile-tickets-btn:focus-visible,
+html[data-design="04-eventbrite"] .fod-mobile-tickets-btn.is-active,
+html[data-design="04-eventbrite"] .fod-mobile-tickets-btn[aria-current="page"] {
+  border-color: var(--fod-accent-text);
+  color: var(--fod-accent-text);
+  background-color: rgba(201, 59, 31, 0.12);
+  outline: none;
+}
+
+html[data-design="04-eventbrite"] .fod-mobile-tickets-btn .fod-cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: #c93b1f;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+html[data-design="04-eventbrite"][data-theme="dark"] .fod-mobile-tickets-btn .fod-cart-badge {
+  border-color: #151922;
+}
+
+html[data-design="04-eventbrite"] .fod-mobile-tickets-btn .fod-cart-badge.is-hidden,
+html[data-design="04-eventbrite"] .fod-mobile-tickets-btn .fod-cart-badge:empty,
+html[data-design="04-eventbrite"] .fod-mobile-tickets-btn .fod-cart-badge[data-count="0"] {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  html[data-design="04-eventbrite"] .fod-mobile-tickets-btn {
+    display: inline-flex;
+  }
+
+  html[data-design="04-eventbrite"] .bottom-nav-dock a.bottom-dock-schedule .nav-badge-count {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 5px);
+    right: auto;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    background: #c93b1f;
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  html[data-design="04-eventbrite"][data-theme="dark"] .bottom-nav-dock a.bottom-dock-schedule .nav-badge-count {
+    border-color: #151922;
+  }
+
+  html[data-design="04-eventbrite"] .bottom-nav-dock a.bottom-dock-schedule .nav-badge-count.is-hidden {
+    display: none;
+  }
+}
+
+/* N2: Compact subpage hero & uncluttered Program toolbar */
+html[data-design="04-eventbrite"] .eb-program-hero {
+  padding: 14px 0 14px;
+  min-height: 0;
+}
+
+html[data-design="04-eventbrite"] .eb-program-hero .hero-meta {
+  margin: 0 0 3px;
+  font-size: 0.76rem;
+}
+
+html[data-design="04-eventbrite"] .eb-program-hero .eb-page-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+  line-height: 1.15;
+}
+
+html[data-design="04-eventbrite"] .eb-program-hero .eb-page-subtitle {
+  margin: 4px auto 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+html[data-design="04-eventbrite"] .fod-program-toolbar {
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+html[data-design="04-eventbrite"] .fod-program-toolbar .fod-plan-summary-row {
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+html[data-design="04-eventbrite"] .fod-program-toolbar .fod-filter-stack {
+  gap: 8px 16px;
+}
+
+html[data-design="04-eventbrite"] .fod-program-toolbar .fod-chip {
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 0.86rem;
+}
+
+html[data-design="04-eventbrite"] .fod-btn-lunar-primary {
+  min-height: 44px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+html[data-design="04-eventbrite"] .fod-btn-lunar-primary.is-active {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+/* Keep My Schedule CTA calm secondary so only one primary button competes for attention */
+html[data-design="04-eventbrite"] .fod-open-schedule-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  width: auto;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--fod-surface);
+  color: var(--fod-text);
+  border: 1px solid var(--fod-border-strong);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+html[data-design="04-eventbrite"] .fod-open-schedule-cta:hover,
+html[data-design="04-eventbrite"] .fod-open-schedule-cta:focus-visible {
+  background: var(--fod-surface-alt, #f3f4f6);
+  border-color: var(--fod-accent-text);
+  color: var(--fod-accent-text);
+  box-shadow: none;
+}
+
+html[data-design="04-eventbrite"][data-theme="dark"] .fod-open-schedule-cta {
+  background: #1f2633;
+  color: #f3f4f6;
+  border-color: #475569;
+  box-shadow: none;
+}
+
+html[data-design="04-eventbrite"][data-theme="dark"] .fod-open-schedule-cta:hover,
+html[data-design="04-eventbrite"][data-theme="dark"] .fod-open-schedule-cta:focus-visible {
+  background: #283244;
+  border-color: #fb923c;
+  color: #fb923c;
+}
+
+html[data-design="04-eventbrite"] .fod-cta-count {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-design="04-eventbrite"] .fod-cta-count .fav-count-badge {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  height: auto;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+@media (min-width: 820px) {
+  html[data-design="04-eventbrite"] #fod-program-root .fod-filter-stack > .fod-search-row {
+    grid-column: 1 / 2;
+  }
+
+  html[data-design="04-eventbrite"] #fod-program-root .fod-filter-stack > .fod-more-filters {
+    grid-column: 2 / 3;
+    align-self: center;
+  }
+
+  html[data-design="04-eventbrite"] #fod-program-root .fod-filter-stack > .fod-more-filters[open] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  html[data-design="04-eventbrite"] .eb-program-hero {
+    padding: 16px 0 14px;
+  }
+
+  html[data-design="04-eventbrite"] .eb-program-hero .eb-page-subtitle {
+    font-size: 0.88rem;
+  }
+
+  html[data-design="04-eventbrite"] .fod-program-toolbar {
+    padding: 12px;
+  }
+
+  html[data-design="04-eventbrite"] .fod-program-toolbar .fod-chip {
+    min-height: 44px;
+  }
+
+  html[data-design="04-eventbrite"] .fod-program-toolbar .fod-plan-summary-left,
+  html[data-design="04-eventbrite"] .fod-program-toolbar .fod-plan-summary-actions {
+    width: 100%;
+  }
+
+  html[data-design="04-eventbrite"] .fod-program-toolbar .fod-btn-lunar-primary,
+  html[data-design="04-eventbrite"] .fod-program-toolbar .fod-open-schedule-cta {
+    width: 100%;
+  }
+}
+
+/* N6: WCAG 2.5.8 mobile touch targets (>= 44px) on dense lists, links & copy button */
+html[data-design="04-eventbrite"] .fod-link-btn,
+html[data-design="04-eventbrite"] .fod-inline-links a,
+html[data-design="04-eventbrite"] .fod-inline-links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+html[data-design="04-eventbrite"] .fod-simple-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+html[data-design="04-eventbrite"] .fod-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 4px;
+}
+
+@media (max-width: 768px) {
+  html[data-design="04-eventbrite"] .fod-search-item-main h3 a,
+  html[data-design="04-eventbrite"] .fod-timetable-card h3 a,
+  html[data-design="04-eventbrite"] .fod-artist-card h2 a,
+  html[data-design="04-eventbrite"] .fod-stage-mini-artist {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 0;
+    line-height: 1.25;
+  }
+
+  html[data-design="04-eventbrite"] .fod-search-item-main h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0 0 2px;
+  }
+}
+
+/* N7: Rich action / Undo toast styling (light & dark, above mobile bottom dock) */
+html[data-design="04-eventbrite"] .fod-toast.is-visible.is-action {
+  pointer-events: auto;
+  z-index: 260;
+}
+
+html[data-design="04-eventbrite"] .fod-toast.is-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 24px));
+  padding: 10px 14px;
+  background-color: #161719;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+html[data-design="04-eventbrite"][data-theme="dark"] .fod-toast.is-action {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+html[data-design="04-eventbrite"] .fod-toast.is-action .fod-toast-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #fb923c;
+  background-color: #c93b1f;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html[data-design="04-eventbrite"] .fod-toast.is-action .fod-toast-action:hover,
+html[data-design="04-eventbrite"] .fod-toast.is-action .fod-toast-action:focus-visible {
+  background-color: #b53218;
+  outline: 2px solid #fb923c;
+  outline-offset: 2px;
+}
+
+html[data-design="04-eventbrite"] .fod-toast.is-action .fod-toast-close {
+  color: #e2e8f0;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+@media (max-width: 960px) {
+  html[data-design="04-eventbrite"] .fod-toast {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html[data-design="04-eventbrite"] .fod-toast.is-action .fod-toast-action,
+  html[data-design="04-eventbrite"] .fod-toast.is-action .fod-toast-close {
+    min-height: 44px;
+  }
+}
+
+/* WCAG 2.2 AA contrast guarantee for saved schedule status badge in light mode */
+html[data-design="04-eventbrite"][data-theme="light"] .fod-status-badge.is-clean,
+html[data-design="04-eventbrite"][data-theme="light"] .fod-status-badge.is-clean strong {
+  color: #14532d;
 }

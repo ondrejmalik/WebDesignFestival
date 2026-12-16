@@ -9,12 +9,19 @@
 
     var dockTarget = page;
     if (page === 'artist-detail.html' || page === 'stages.html') dockTarget = 'artists.html';
-    else if (page === 'my-schedule.html') dockTarget = 'program.html';
     else if (page === 'search.html') dockTarget = 'practical-info.html';
 
     document.querySelectorAll('.bottom-nav-dock a.bottom-dock-item').forEach(function (a) {
       var href = (a.getAttribute('href') || '').split('#')[0].split('?')[0].toLowerCase();
       var match = href === dockTarget;
+      a.classList.toggle('active', match);
+      a.classList.toggle('is-active', match);
+      if (match) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+
+    document.querySelectorAll('.fod-mobile-tickets-btn').forEach(function (a) {
+      var match = page === 'tickets.html';
       a.classList.toggle('active', match);
       a.classList.toggle('is-active', match);
       if (match) a.setAttribute('aria-current', 'page');
