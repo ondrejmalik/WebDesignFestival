@@ -1,10 +1,10 @@
 # Finální dokumentace projektu: Festival of Darkness 2 (`documentation.md`)
 
-**Projekt:** Festival of Darkness 2 (`WebDesignFestival`)  
-**Ročník / Termín / Lokalita:** 2. ročník | 10.–12. července 2026 | Sedlec, Kutná Hora, Česká republika  
-**Tým:** Ondřej Malík, David Kostera, František Josef Jankovský, Martin Karásek  
-**Živá verze (GitHub Pages):** [ondrejmalik.github.io/WebDesignFestival](https://ondrejmalik.github.io/WebDesignFestival/)  
-**Zdrojový repozitář:** [github.com/ondrejmalik/WebDesignFestival](https://github.com/ondrejmalik/WebDesignFestival)  
+**Projekt:** Festival of Darkness 2 (`WebDesignFestival`)
+**Ročník / Termín / Lokalita:** 2. ročník | 10.–12. července 2026 | Sedlec, Kutná Hora, Česká republika
+**Tým:** Ondřej Malík, David Kostera, František Josef Jankovský, Martin Karásek
+**Živá verze (GitHub Pages):** [ondrejmalik.github.io/WebDesignFestival](https://ondrejmalik.github.io/WebDesignFestival/)
+**Zdrojový repozitář:** [github.com/ondrejmalik/WebDesignFestival](https://github.com/ondrejmalik/WebDesignFestival)
 **Datum finálního odevzdání:** 16. prosince 2026
 
 > **Jak spustit web:** Otevřete `web/index.html` přímo v libovolném moderním prohlížeči (`file:///` nebo lokální HTTP server). Web je 100% klientské řešení (čisté HTML5, CSS3 a vanilla JavaScript) bez Node.js, build kroku, databáze či backendu. Původní wireframe prototyp z Cvičení 3 lze spustit otevřením `prototype/index.html`.
@@ -71,12 +71,13 @@ Oficiální cross-review obdržené od týmu 111 (Tomáš Stýblo, David Materna
   - V Cvičení 5 jsme vytvořili **11 paralelních vizuálních designů** (`designs/01`–`11`), přičemž **každý design byl inspirován jinou reálnou webovou stránkou**. Jako základ pro finální web byl vybrán **Design 4**, inspirovaný stránkou **[Eventbrite – Neuro & Evil: The Live Concert](https://www.eventbrite.com/e/neuro-evil-the-live-concert-tickets-2001278122738?aff=oddtdtcreator)** (přehledná eventová hierarchie data, místa, programu a akčních prvků).
 - **Technologický stack a automatizace:**
   - Klientský web: čisté HTML5, CSS3 (CSS proměnné pro světlý/tmavý motiv, Grid/Flexbox, `prefers-reduced-motion`), vanilla JavaScript (ES6+), bez build nástrojů a externích runtime knihoven.
-  - Verzování a CI/CD: Git + GitHub (`ondrejmalik/WebDesignFestival`), lokální git `pre-push` hook, 3 GitHub Actions workflows (`ci.yml` – *Design Guard*, `data-validation.yml` – validace `data/festival.xml` a `data/artists.json`, `deploy.yml` – nasazení na GitHub Pages navázané na úspěch *Design Guard*) a zrcadlová lokální pipeline `Jenkinsfile`.
+  - Verzování a CI/CD: Git + GitHub (`ondrejmalik/WebDesignFestival`), lokální git `pre-push` hook, 3 GitHub Actions workflows (`ci.yml` – *Design Guard na GitHubu*, `data-validation.yml` – validace `data/festival.xml` a `data/artists.json`, `deploy.yml` – nasazení na GitHub Pages navázané na úspěch *Design Guard*) a zrcadlová lokální pipeline `Jenkinsfile`.
   - Testování: design-agnostická sada `tests/guard.js` (Smoke test `ci_smoke_test.js`, bilingvní test `lang_test.js`, 6 Playwright E2E speců v `tests/e2e/specs/`), `@axe-core/playwright` (WCAG 2.2 AA) a `PerformanceObserver` (Core Web Vitals).
 
 ### 3.2 Zásadní návrhová a technická rozhodnutí
 
 - **Čistě klientský provoz i z `file:///`:** zdrojová data z `data.xml` / `data.json` jsou převedena do `web/js/festival-data.js` (`window.FESTIVAL_DATA`), čímž odpadají omezení CORS při otevírání přímo z disku. Persistence motivu a jazyka ve Firefoxu přes `file:///` je ošetřena zálohou v `window.name` (`FOD2_STATE:`) a posluchačem `pageshow`.
+- **Rychlý filtr „Lunar Dome dnes večer (Kryté)“ (Scénář 1):** tlačítko v programu nevybírá mimo termín festivalu reálné aktuální kalendářní datum, ale pro ukázku a vizualizaci scénáře automaticky předvybere **Pátek 10. 7. 2026** (`day1`, večerní a noční sloty `18:00–04:00` v krytém *Lunar Forest Dome*); během samotného termínu festivalu (10.–12. 7. 2026) přepíná na příslušný festivalový den.
 - **Výpočet kolizí přes půlnoc:** noční časy (`00:00`–`07:59`) se v `timeToMinutes()` posouvají o `+24 h`, takže překryvy mezi pódii po půlnoci (např. *Starlight Odyssey* `23:30–00:45` vs. *Analog Void* `00:05–01:25`) se vyhodnocují přesně v programu i v *Mém plánu*.
 - **Kontextová navigace a bezpečnost vstupů:** na desktopu (`> 960 px`) přímá horizontální lišta bez hamburgeru s rozbalovacím vyhledáváním a ikonovým přepínačem motivu; na mobilu (`<= 960 px`) 5položkový spodní palcový dok (`Artists | Info | Home | Program | My Schedule`) a 44px hlavičková ikona vstupenek. Veškerý dynamicky vykreslovaný text a vyhledávací dotazy procházejí funkcí `escapeHtml()`.
 

@@ -46,7 +46,7 @@
 ## Klíčové vlastnosti
 
 - **3 dny, 2 pódia, 60 interpretů, 60 vystoupení** — sjednocená datová základna (`data/festival.xml`, `data/artists.json`, `web/js/festival-data.js`).
-- **Rychlý scénář při dešti (2 klepnutí):** tlačítko *Lunar Dome Tonight (Covered)* vyfiltruje večerní sety krytého pódia podle dne.
+- **Rychlý scénář při dešti (2 klepnutí):** tlačítko *Lunar Dome dnes večer (Kryté)* / *Lunar Dome Tonight (Covered)* vyfiltruje večerní sety krytého pódia (mimo samotný termín festivalu 10.–12. 7. 2026 nevybírá aktuální kalendářní datum, ale pro ukázku a vizualizaci předvybere **Pátek 10. 7. 2026**).
 - **Osobní plán (`localStorage` pod klíčem `festival_favorites`):** detekce časových kolizí i přes půlnoc (`00:00–07:59` se počítá jako `+24 h`), sdílení plánu přes URL (`?plan=...`), stažení do kalendáře (`.ics`) a okamžitá funkce **Vrátit zpět (Undo)** po odebrání vystoupení.
 - **Plně bilingvní CZ / EN** včetně korektního českého 3pádového skloňování (`formatCzPlural`) a bezdiakritického vyhledávání napříč celým webem (`/` nebo `Ctrl+K`).
 - **Světlý a tmavý režim bez problikávání (FOUC):** persistence přes `localStorage` i `window.name` fallback pro přímé otevírání z disku (`file:///`) ve Firefoxu a obnova z `bfcache`.
