@@ -110,7 +110,10 @@ Na mobilním viewportu `375×812` (CZ i EN) bylo dále ověřeno **`0 px` horizo
 
 ### 3.4 Způsob spolupráce v týmu
 
-> **[TODO: Doplnit vlastními slovy způsob spolupráce v týmu před finálním odevzdáním na Moodle.]**
+- **Ondřej Malík** – implementace a vývoj webu přes AI nástroje, návrh a ladění UX/UI.
+- **David Kostera** – QA (kontrola kvality a testování webu), návrh a ladění UX/UI.
+- **František Josef Jankovský a Martin Karásek** – prezentace projektu na cvičeních.
+- **Společná práce týmu** – cross-review jsme zpracovávali všichni společně přímo na cvičení.
 
 ---
 
